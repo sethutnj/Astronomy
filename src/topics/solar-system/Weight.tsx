@@ -1,0 +1,123 @@
+import { EASE_OUT } from '../../lib/motion'
+import { motion } from 'framer-motion'
+import { useId, useState } from 'react'
+import { DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Advanced, BasicOnly } from '../../components/LevelContent'
+import { PLANETS } from './planets'
+import type { Item } from '../../components/lowpoly/items'
+import { Stage3D } from '../../components/lowpoly/Stage3D'
+
+const BODIES = [
+  ...PLANETS.slice(0, 3).map((p) => ({ id: p.id, name: p.name, color: p.color, g: p.gravity })),
+  { id: 'moon', name: 'Moon', color: '#d6d3c9', g: 1.62 },
+  ...PLANETS.slice(3).map((p) => ({ id: p.id, name: p.name, color: p.color, g: p.gravity })),
+]
+const EARTH_G = 9.81
+const EARTH_JUMP = 0.5 // metres
+
+const VIEW = [0, 0, 220, 340] as const
+
+/** A darker version of a #rrggbb colour. */
+const shade = (hex: string) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.72).toString(16).padStart(2, '0')).join('')}`
+
+function Jumper({ g, color }: { g: number; color: string }) {
+  const height = EARTH_JUMP * (EARTH_G / g) // metres
+  const airTime = 2 * Math.sqrt((2 * height) / g)
+  const pxPerM = 70
+  const jumpPx = Math.min(height * pxPerM, 260)
+  const items: Item[] = [
+    { k: 'ground', y: 312, horizon: 284, colors: [color, shade(color)] },
+    { k: 'person', x: 130, y: 306, h: 74, color: '#ff5d73', jump: jumpPx, air: Math.min(airTime, 6) },
+  ]
+  return (
+    <Stage3D viewBox={VIEW} maxVh={52} lift={260} label={`A jump of ${height.toFixed(2)} metres`} items={items} className="w-full">
+      {(flat) => (<>
+        {flat && <rect x={0} y={300} width={220} height={40} fill={color} opacity={0.6} />}
+        {[1, 2, 3].map((m) => (
+          <g key={m}>
+            <line x1={10} y1={300 - m * pxPerM} x2={30} y2={300 - m * pxPerM} stroke="var(--color-space-600)" />
+            <text x={34} y={304 - m * pxPerM} fill="var(--color-dim)" fontSize={18}>{m} m</text>
+          </g>
+        ))}
+        {flat && <circle cx={130} cy={238 - jumpPx} r={10} fill="#ff5d73" />}
+        {flat && <path d={`M130 ${248 - jumpPx}v30l-10 22m10-22l10 22m-24-56l14 12l14-12`} stroke="#fff" strokeWidth={4} strokeLinecap="round" fill="none" />}
+      </>)}
+    </Stage3D>
+  )
+}
+
+export function WeightSlide() {
+  const [mass, setMass] = useState(50)
+  const [selected, setSelected] = useState('moon')
+  const inputId = useId()
+  const body = BODIES.find((b) => b.id === selected) ?? BODIES[2]
+  const maxReading = Math.max(...BODIES.map((b) => (mass * b.g) / EARTH_G))
+  const jump = EARTH_JUMP * (EARTH_G / body.g)
+
+  return (
+    <DemoSlide
+      fact="weight"
+      kicker="The Solar System · 3"
+      title="Your weight on other worlds"
+      lead="Every world pulls with a different strength of gravity. Your body stays the same, but a bathroom scale would read differently, and you could jump higher or lower."
+      visual={
+        <div data-whole className="grid items-center gap-4 rounded-2xl border border-space-700 bg-space-950/60 p-4 sm:grid-cols-[1fr_200px] lg:grid-cols-[1fr_250px]">
+          <ul className="space-y-1.5" aria-label="Scale reading on each world">
+            {BODIES.map((b) => {
+              const reading = (mass * b.g) / EARTH_G
+              const active = b.id === selected
+              return (
+                <li key={b.id}>
+                  <button type="button" onClick={() => setSelected(b.id)} className={`grid w-full grid-cols-[5.5rem_1fr_4.5rem] items-center gap-3 rounded-lg px-2 py-1 text-left transition-[color,background-color,border-color,scale] duration-150 ease-snappy active:scale-[0.99] ${active ? 'bg-space-700' : 'hover:bg-space-800'}`} aria-pressed={active}>
+                    <span className={active ? 'font-semibold text-star' : 'text-dim'}>{b.name}</span>
+                    <span className="h-4 overflow-hidden rounded-full bg-space-800">
+                      {/* scaleX instead of width: no layout work while the bars move. */}
+                      <motion.span className="block h-full w-full origin-left rounded-full" style={{ background: b.color }} initial={false} animate={{ scaleX: reading / maxReading }} transition={{ duration: 0.25, ease: EASE_OUT }} />
+                    </span>
+                    <span className="text-right font-mono text-sm tabular-nums">{reading.toFixed(1)} kg</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="flex flex-col items-center">
+            <div className="text-sm text-dim">Jumping on {body.name}</div>
+            <Jumper g={body.g} color={body.color} />
+          </div>
+        </div>
+      }
+      panel={
+        <>
+          <Panel className="space-y-3">
+            <label htmlFor={inputId} className="block text-sm font-medium text-dim">What a scale shows you on Earth</label>
+            <div className="flex items-center gap-2">
+              <input
+                id={inputId}
+                type="number"
+                min={1}
+                max={300}
+                value={mass}
+                onChange={(e) => setMass(Math.min(300, Math.max(1, Number(e.target.value) || 1)))}
+                className="w-28 rounded-lg border border-space-600 bg-space-950 px-3 py-2 text-xl font-semibold text-star"
+              />
+              <span className="text-dim">kg</span>
+            </div>
+          </Panel>
+          <Panel className="grid grid-cols-2 gap-4">
+            <Stat label={`Scale on ${body.name}`} value={`${((mass * body.g) / EARTH_G).toFixed(1)} kg`} />
+            <Stat label="Gravity" value={`${body.g} m/s²`} hint={`${(body.g / EARTH_G).toFixed(2)} × Earth`} />
+            <Stat label="A 0.5 m jump becomes" value={`${jump.toFixed(2)} m`} />
+            <Stat label="Time in the air" value={`${(2 * Math.sqrt((2 * jump) / body.g)).toFixed(1)} s`} />
+          </Panel>
+          <BasicOnly>
+            <p className="text-dim">Your <em>mass</em> (how much of you there is) never changes. Your <em>weight</em> is how hard gravity pulls on it.</p>
+          </BasicOnly>
+          <Advanced title="Where gravity comes from">
+            <p>Weight W = m·g. Surface gravity g = GM / r², so it depends on both the planet's mass M and radius r.</p>
+            <p className="mt-2">Saturn is 95× Earth's mass but its cloud-top gravity is only about 1.06× Earth's, because it is so wide.</p>
+          </Advanced>
+        </>
+      }
+    />
+  )
+}

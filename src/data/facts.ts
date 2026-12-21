@@ -1,0 +1,21 @@
+type Bi = readonly [en: string, ta: string]
+/** One memorable figure for the foot of a slide's side panel, from India or Tamil Nadu where there is one. */
+export type Fact = { big: Bi; text: Bi }
+
+export const FACTS = {
+  'day-night': { big: ['1,640 km/h', 'மணிக்கு 1,640 கி.மீ'], text: ['How fast Earth’s spin is carrying Thanjavur along right now. It is so steady that we feel nothing.', 'பூமியின் சுழற்சி தஞ்சாவூரை இப்போது கொண்டு செல்லும் வேகம். சீரான வேகம் என்பதால் நாம் எதையும் உணர்வதில்லை.'] },
+  'moon-phases': { big: ['Water on the Moon', 'நிலவில் நீர்'], text: ['India’s first Moon mission, Chandrayaan-1 (2008), helped find water in the Moon’s soil.', 'இந்தியாவின் முதல் நிலவுப் பயணமான சந்திரயான்-1 (2008), நிலவின் மண்ணில் நீரைக் கண்டறிய உதவியது.'] },
+  'star-trails': { big: ['11° up', '11° உயரம்'], text: ['The Pole Star’s height seen from Thanjavur: about one fist at arm’s length above the northern horizon.', 'தஞ்சாவூரில் துருவ நட்சத்திரத்தின் உயரம்: கையை நீட்டினால் வடக்கு அடிவானத்திற்கு மேல் சுமார் ஒரு கைமுட்டி.'] },
+  'celestial-sphere': { big: ['Twice a year', 'ஆண்டுக்கு இரு முறை'], text: ['The noon Sun stands exactly overhead in Thanjavur, in April and in August. Upright poles then lose their shadows.', 'ஏப்ரலிலும் ஆகஸ்டிலும் தஞ்சாவூரில் நண்பகல் சூரியன் நேர் உச்சியில் நிற்கும். அப்போது நேரான கம்பங்களுக்கு நிழல் இருக்காது.'] },
+  sandbox: { big: ['104 satellites', '104 செயற்கைக்கோள்கள்'], text: ['ISRO put this many into orbit with one PSLV rocket in 2017, a world record at the time.', '2017-இல் ஒரே PSLV ராக்கெட்டில் இஸ்ரோ இத்தனையைச் சுற்றுப்பாதையில் சேர்த்தது; அப்போது அது உலகச் சாதனை.'] },
+  weight: { big: ['80 tonnes → 13', '80 டன் → 13'], text: ['The top stone of Thanjavur’s Big Temple is said to weigh 80 tonnes. On the Moon it would press down like 13.', 'தஞ்சைப் பெரிய கோயிலின் உச்சிக் கல் 80 டன் என்பர். நிலவில் அது 13 டன் போல மட்டுமே அழுத்தும்.'] },
+  'spectral-lines': { big: ['Guntur, 1868', 'குண்டூர், 1868'], text: ['At a total eclipse in India, Pierre Janssen studied the Sun’s edge. The new yellow line found that year was helium.', 'இந்தியாவில் நிகழ்ந்த முழுச் சூரிய கிரகணத்தில் பியர் ஜான்சன் சூரியனின் விளிம்பை ஆராய்ந்தார். அந்த ஆண்டு கண்ட புதிய மஞ்சள் கோடு ஹீலியம்.'] },
+  'star-colour': { big: ['Saha’s equation', 'சாகாவின் சமன்பாடு'], text: ['Meghnad Saha of India showed in 1920 how a star’s spectrum gives its temperature.', 'விண்மீனின் நிறமாலையிலிருந்து வெப்பநிலையை அறியும் வழியை இந்தியாவின் மேக்நாத் சாகா 1920-இல் காட்டினார்.'] },
+  'life-cycle': { big: ['1.4 Suns', '1.4 சூரியன்கள்'], text: ['No white dwarf can be heavier. S. Chandrasekhar, educated in Chennai, worked on this at 19, on a ship to England.', 'வெண் குறுமீன் இதைவிடக் கனமாக இருக்க முடியாது. சென்னையில் படித்த எஸ். சந்திரசேகர் 19 வயதில் இங்கிலாந்து செல்லும் கப்பலில் இதைக் கணக்கிட்டார்.'] },
+  lensing: { big: ['One seen as two', 'ஒன்று இரண்டாக'], text: ['In 1979 astronomers found two identical quasars side by side. They were one, split by a galaxy’s gravity.', '1979-இல் அருகருகே ஒரே மாதிரியான இரு குவாசர்கள் தெரிந்தன. அவை ஒன்றே; ஒரு திரளின் ஈர்ப்பு அதைப் பிரித்துக் காட்டியது.'] },
+  'tuning-fork': { big: ['Saraswati', 'சரஸ்வதி'], text: ['A giant wall of at least 43 galaxy clusters, 4 billion light-years away, found by Indian astronomers in 2017.', 'குறைந்தது 43 திரள் கொத்துகள் கொண்ட மாபெரும் அமைப்பு; 400 கோடி ஒளியாண்டுகள் தொலைவில். 2017-இல் இந்திய வானியலாளர்கள் கண்டறிந்தனர்.'] },
+  collision: { big: ['2.5 million years', '25 லட்சம் ஆண்டுகள்'], text: ['The age of the light you see from Andromeda. It set out before our species existed.', 'ஆண்ட்ரோமெடாவிலிருந்து நாம் காணும் ஒளியின் வயது. நம் இனம் தோன்றும் முன்பே அது புறப்பட்டது.'] },
+  timeline: { big: ['You are that old', 'நீங்களும் அவ்வளவு பழமை'], text: ['Most atoms in your body are hydrogen, and it was made in the first minutes after the Big Bang.', 'உங்கள் உடலின் பெரும்பாலான அணுக்கள் ஹைட்ரஜன்; அது பெருவெடிப்பின் முதல் சில நிமிடங்களில் உருவானது.'] },
+  missions: { big: ['23 August 2023', '23 ஆகஸ்ட் 2023'], text: ['Chandrayaan-3 made India the first country to land near the Moon’s south pole. The day is now National Space Day.', 'நிலவின் தென்துருவத்தின் அருகே தரையிறங்கிய முதல் நாடாக இந்தியாவைச் சந்திரயான்-3 ஆக்கியது. அந்நாள் இப்போது தேசிய விண்வெளி நாள்.'] },
+} satisfies Record<string, Fact>
+export type FactId = keyof typeof FACTS

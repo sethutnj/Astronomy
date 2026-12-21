@@ -1,0 +1,286 @@
+@import "tailwindcss";
+
+/* Thanjavur Astronomy and Science Club brand font (SIL Open Font License) */
+@font-face {
+  font-family: "Major Mono Display";
+  src: url("./assets/fonts/MajorMonoDisplay-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* Manrope: headline face (SIL Open Font License), self-hosted so it works offline and
+   looks the same on Windows classroom laptops. One variable file per subset. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-brand: "Major Mono Display", ui-monospace, monospace;
+  --color-tasc: #f47721;
+  /* Strong ease-out for UI motion (utility: ease-snappy). Same curve as EASE_OUT in lib/motion.ts. */
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  --color-space-950: #05060f;
+  --color-space-900: #0b0d1f;
+  --color-space-800: #141834;
+  --color-space-700: #1f2547;
+  --color-space-600: #2c3463;
+  --color-star: #f5f3e7;
+  --color-dim: #a7acc9;
+  --color-sun: #ffb347;
+  --color-earth: #6ec3ff;
+  --color-nebula: #8b7cf6;
+  --color-aurora: #4ade9b;
+}
+
+/* Scale everything up on large projector screens, down on phones. */
+html {
+  /* Follows both width and height, so text keeps its share of the picture from laptop to TV. */
+  font-size: clamp(15px, min(0.9vw + 6.5px, 2.5vh), 40px);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Plain dark-space page (the twinkling stars are drawn by Starfield) that never scrolls:
+   each page fits itself to the screen instead, as on thanjavurastroscience.club. */
+body {
+  background-color: var(--color-space-950);
+  margin: 0 auto;
+  overflow: hidden;
+  color: var(--color-star);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* A faint see-through panel behind page content: keeps text readable over the photo
+   without looking like a highlighted box. */
+.content-glass {
+  background-color: rgb(5 6 15 / 0.32);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* Slides in the fixed frame fill the screen, so they need no panel or outline behind them. */
+.content-glass:has([data-frame]) {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The fixed slide frame. The stage draws the only box round a picture, so a picture's own box goes. */
+.stage {
+  --stage-width: 100%;
+}
+.stage-picture > * {
+  border-width: 0;
+  background-color: transparent;
+  padding: 0;
+}
+.stage-picture [class*="max-h-"] {
+  max-height: none;
+}
+.stage-notes > * {
+  border-top: 1px solid var(--color-space-700);
+  padding: 0.625rem 1rem;
+}
+/* One side panel, with thin lines between its sections instead of a box round each. */
+.side-panel {
+  padding: 0.25rem 1.125rem;
+}
+.side-panel > * {
+  padding-block: 0.875rem;
+}
+.side-panel > * + * {
+  border-top: 1px solid var(--color-space-700);
+}
+.side-panel > .callout {
+  margin-block: 0.125rem;
+  border-top: 0;
+  padding-inline: 1rem;
+}
+.side-panel > .callout + * {
+  border-top: 0;
+}
+/* Hairline radio-dish figure on the home page, in the club colours.
+   The plate colour matches the dark page so the figure blends in. */
+.tasc-hairline {
+  --hairline-plate: #05060f;
+  --hairline-hi: #f47721;
+  --hairline-edge: #f5f3e7;
+  --hairline-mid: #a7acc9;
+  --hairline-lo: #2c3463;
+  --hairline-stroke: 1.1;
+}
+
+/* Tamil letters must not be spread apart: wide letter-spacing breaks up
+   vowel signs and conjuncts, so spaced-out labels go back to normal in Tamil. */
+:lang(ta) [class*="tracking-"] {
+  letter-spacing: normal;
+}
+
+/* Browser surfaces in the club palette. */
+::selection {
+  background: rgb(244 119 33 / 0.35);
+  color: var(--color-star);
+}
+* {
+  scrollbar-color: var(--color-space-600) transparent;
+  scrollbar-width: thin;
+}
+input {
+  caret-color: var(--color-tasc);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-nebula);
+  outline-offset: 3px;
+}
+
+/* Shooting stars from thanjavurastroscience.club, over the twinkling star background. */
+.tasc-shooting-star {
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1), 0 0 0 8px rgba(255, 255, 255, 0.1), 0 0 20px rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  /* One 3 s streak per 50 s cycle; the five stars are staggered 10 s apart, as on the club site. */
+  animation: tasc-shoot 50s linear infinite;
+}
+
+.tasc-shooting-star::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 300px;
+  height: 1px;
+  background: linear-gradient(90deg, #fff, transparent);
+}
+
+@keyframes tasc-shoot {
+  0% { transform: rotate(315deg) translateX(0); opacity: 1; }
+  4.2% { opacity: 1; }
+  6% { transform: rotate(315deg) translateX(-1000px); opacity: 0; }
+  100% { transform: rotate(315deg) translateX(-1000px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tasc-shooting-star { animation: none; }
+}
+
+/* Press feedback for every button that doesn't set its own: a slight shrink while held.
+   :where() keeps this at zero specificity, so any active:scale-* utility wins. */
+@layer base {
+  :where(button:not(:disabled)) {
+    transition-property: color, background-color, border-color, opacity, scale;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-snappy);
+  }
+  :where(button:not(:disabled)):active {
+    scale: 0.97;
+  }
+}
+
+/* Touch screens: every button and choice is at least 44px, the size of a fingertip.
+   Mouse and projector layouts are unchanged. :where() lets any component's own size win. */
+@media (pointer: coarse) {
+  :where(button, [role='radio']) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* How much of a highlight's own colour is kept in its text; the rest is ink. */
+:root {
+  --ink: 100%;
+}
+
+/* Bright-room mode: light page, dark text. The pictures keep their dark sky and their own colours. */
+[data-room='bright'] {
+  color-scheme: light;
+  --ink: 38%;
+  --color-space-950: #f6f7fb;
+  --color-space-900: #ffffff;
+  --color-space-800: #e6e9f4;
+  --color-space-700: #c9cee0;
+  --color-space-600: #a9b0ca;
+  --color-star: #0a0c1c;
+  --color-dim: #363c58;
+  --color-sun: #9a5200;
+  --color-tasc: #a34100;
+  --color-earth: #0f5f9c;
+  --color-nebula: #5540cf;
+  --color-aurora: #0a7044;
+}
+[data-room='bright'] .stage {
+  color-scheme: dark;
+  --ink: 100%;
+  --color-space-950: #05060f;
+  --color-space-900: #0b0d1f;
+  --color-space-800: #141834;
+  --color-space-700: #2b3362;
+  --color-space-600: #434d8c;
+  --color-star: #ffffff;
+  --color-dim: #d3d7ee;
+  --color-sun: #ffb347;
+  --color-tasc: #ff8a3d;
+  --color-earth: #6ec3ff;
+  --color-nebula: #a599ff;
+  --color-aurora: #4ade9b;
+  color: var(--color-star);
+}
+/* Projected blacks turn grey in a lit room, so the pictures are lifted a little. */
+[data-room='bright'] .stage canvas {
+  filter: brightness(1.18);
+}
+/* The white star pattern would vanish on a light page. */
+[data-room='bright'] img[data-pale] {
+  filter: invert(1) hue-rotate(180deg);
+}
+[data-room='bright'] .tasc-sky {
+  display: none;
+}
+
+/* A topic's object growing into its opening slide. */
+::view-transition-group(topic-object) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-snappy);
+}
+::view-transition-old(topic-object),
+::view-transition-new(topic-object) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
