@@ -31,6 +31,6 @@ export const GLOSSARY_LINKS: Record<GlossaryId, readonly [topic: string, slide: 
   cmb: ['cosmology', 1],
   equinox: ['earth-moon-sun', 2],
   solstice: ['earth-moon-sun', 2],
-  panchangam: ['tamil-astronomy', 6],
-  naazhigai: ['tamil-astronomy', 4],
+  panchangam: ['tamil-astronomy', 8],
+  naazhigai: ['tamil-astronomy', 5],
 }

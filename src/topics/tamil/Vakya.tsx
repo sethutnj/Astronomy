@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Callout, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import type { Item } from '../../components/lowpoly/items'
-import { Stage3D } from '../../components/lowpoly/Stage3D'
+import { InkStage } from '../../components/ink/InkStage'
 import { useLang } from '../../hooks/useLang'
 import { RAD } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 /**
  * The first three Moon sentences (Chandravakyas, attributed to Vararuci) in the katapayadi code.
@@ -35,15 +36,15 @@ export function VakyaSlide() {
   }
 
   const items: Item[] = [
-    { k: 'stars', color: '#4a5796', pts: Array.from({ length: 21 }, (_, i) => { const p = moon(i * 2); return [p.x, p.y, 3] as const }) },
-    { k: 'rod', from: [130, 268], to: [moon(0, 224).x, 268], r: 1.5, color: '#3b4580' },
-    { k: 'rod', from: [130, 268], to: [m.x, m.y], r: 2.4, color: '#ffb347', z: 4 },
+    { k: 'stars', color: '#565f8a', pts: Array.from({ length: 21 }, (_, i) => { const p = moon(i * 2); return [p.x, p.y, 3] as const }) },
+    { k: 'rod', from: [130, 268], to: [moon(0, 224).x, 268], r: 1.5, color: '#464d75' },
+    { k: 'rod', from: [130, 268], to: [m.x, m.y], r: 2.4, color: '#d9a65e', z: 4 },
     { k: 'earth', x: 130, y: 266, r: 27, z: 10 },
     { k: 'moon', x: m.x, y: m.y, r: 24, z: 10 },
   ]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('The Moon, in a line of verse', 'ஒரு வாக்கியத்தில் நிலவின் இடம்')}
       lead={t('Before printed tables, almanac makers learned numbers as sentences. Every sound is a digit. Decode one to see where the Moon will be.', 'அச்சிட்ட அட்டவணைகள் வருமுன், பஞ்சாங்கக் கணிதர்கள் எண்களை வாக்கியங்களாக மனப்பாடம் செய்தனர். ஒவ்வோர் எழுத்தும் ஓர் எண். ஒன்றை அவிழ்த்து நிலா எங்கே இருக்கும் என்று பாருங்கள்.')}
       visual={
@@ -69,10 +70,10 @@ export function VakyaSlide() {
               {open ? <>{t('Read right to left: ', 'வலமிருந்து இடமாகப் படிக்க: ')}<strong className="text-star tabular-nums">{digits}</strong> → <strong className="text-sun tabular-nums">{line.deg}° {String(line.min).padStart(2, '0')}′</strong></> : t('Each sound hides one digit', 'ஒவ்வோர் ஒலியிலும் ஓர் எண் ஒளிந்துள்ளது')}
             </p>
           </div>
-          <Stage3D viewBox={VIEW} label={t(`The Moon ${open ? line.deg : 0} degrees along its path`, `தன் பாதையில் ${open ? line.deg : 0} பாகையில் நிலா`)} items={items} className="w-full">
+          <InkStage viewBox={VIEW} label={t(`The Moon ${open ? line.deg : 0} degrees along its path`, `தன் பாதையில் ${open ? line.deg : 0} பாகையில் நிலா`)} items={items} className="w-full">
             {(flat) => (<>
-            {flat && <path d={Array.from({ length: 41 }, (_, i) => moon(i)).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('')} fill="none" stroke="#2c3463" strokeWidth={2} strokeDasharray="4 6" />}
-            {flat && <line x1={130} y1={268} x2={moon(0, 224).x} y2={268} stroke="#2c3463" strokeWidth={2} />}
+            {flat && <path d={Array.from({ length: 41 }, (_, i) => moon(i)).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('')} fill="none" stroke="#353a5a" strokeWidth={2} strokeDasharray="4 6" />}
+            {flat && <line x1={130} y1={268} x2={moon(0, 224).x} y2={268} stroke="#353a5a" strokeWidth={2} />}
             {flat && <line x1={130} y1={268} x2={m.x} y2={m.y} stroke="var(--color-sun)" strokeWidth={2} />}
             {[0, 10, 20, 30].map((d) => {
               const p = moon(d, 240)
@@ -82,7 +83,7 @@ export function VakyaSlide() {
             <text x={130} y={226} fontSize={21} fill="var(--color-dim)" textAnchor="middle">{t('Earth', 'பூமி')}</text>
             {flat && <circle cx={m.x} cy={m.y} r={15} fill="#e8ecff" />}
             </>)}
-          </Stage3D>
+          </InkStage>
         </div>
       }
       notesBeside

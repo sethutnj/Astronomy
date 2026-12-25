@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Segmented, Slider } from '../../components/Controls'
-import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Callout, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import type { Item } from '../../components/lowpoly/items'
-import { Stage3D } from '../../components/lowpoly/Stage3D'
+import { InkStage } from '../../components/ink/InkStage'
 import { useLang } from '../../hooks/useLang'
 import { dayLabel, declination, RAD, type Bi } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 type Place = 'thiruvarur' | 'chennai' | 'kanyakumari'
 const PLACES: Record<Place, { name: Bi; lat: number }> = {
@@ -47,33 +48,33 @@ export function ShadowSlide() {
   const sun = { x: base + Math.sin(zenith * RAD) * 205, y: 235 - Math.cos(zenith * RAD) * 205 }
 
   const items: Item[] = [
-    { k: 'ground', y: 235, horizon: 200, colors: ['#8a5f3c', '#6e4a2e'] },
+    { k: 'ground', y: 235, horizon: 200, colors: ['#7e6048', '#644b38'] },
     { k: 'shadow', x1: base, x2: tip, y: 235 },
-    { k: 'rod', from: [base, 236], to: [base, 235 - STICK * k], r: 6, color: '#e0ab69' },
-    { k: 'stars', z: -30, color: '#a9c2ff', pts: SUN_PATH.map((a) => [base + Math.sin(a * RAD) * 205, 235 - Math.cos(a * RAD) * 205, 2] as const) },
+    { k: 'rod', from: [base, 236], to: [base, 235 - STICK * k], r: 6, color: '#c9a271' },
+    { k: 'stars', z: -30, color: '#aabeef', pts: SUN_PATH.map((a) => [base + Math.sin(a * RAD) * 205, 235 - Math.cos(a * RAD) * 205, 2] as const) },
     { k: 'sun', x: sun.x, y: sun.y, r: 25 },
   ]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('A stick, a shadow and where you stand', 'ஒரு குச்சி, ஒரு நிழல், நீங்கள் நிற்கும் இடம்')}
       lead={t('In the 1760s, Tamil calculators at Thiruvarur told Le Gentil their number: a stick 720 units tall throws a noon shadow 144 long on the equinox. That one shadow fixes a town’s latitude.', '1760களில் திருவாரூர்க் கணிதர்கள் லெ ஜாந்தீயிடம் தங்கள் எண்ணைக் கூறினர்: 720 அளவு உயரக் குச்சியின் நண்பகல் நிழல், சம இரவு நாளில் 144. அந்த ஒரு நிழல் ஊரின் அகலாங்கைச் சொல்லிவிடும்.')}
       visual={
         <div className="space-y-4 rounded-2xl border border-space-700 bg-[#03040b] p-4">
-          <Stage3D viewBox={VIEW} label={t('A vertical stick at noon with the Sun above and its shadow on the ground', 'நண்பகலில் நேர்க்குச்சி, மேலே சூரியன், தரையில் நிழல்')} items={items} lift={330} sky="linear-gradient(#12265a, #3a63a8 75%)" className="w-full rounded-xl">
+          <InkStage viewBox={VIEW} label={t('A vertical stick at noon with the Sun above and its shadow on the ground', 'நண்பகலில் நேர்க்குச்சி, மேலே சூரியன், தரையில் நிழல்')} items={items} className="w-full rounded-xl">
             {(flat) => (<>
-            {flat && <rect y="235" width="640" height="55" fill="#3b2a1c" />}
-            {flat && <path d={`M${base} 30A205 205 0 0 1 ${base + 140} ${235 - Math.sqrt(205 ** 2 - 140 ** 2)}M${base} 30A205 205 0 0 0 ${base - 86} ${235 - Math.sqrt(205 ** 2 - 86 ** 2)}`} fill="none" stroke="#34406f" strokeDasharray="3 7" strokeWidth={2} />}
+            {flat && <rect y="235" width="640" height="55" fill="#362a21" />}
+            {flat && <path d={`M${base} 30A205 205 0 0 1 ${base + 140} ${235 - Math.sqrt(205 ** 2 - 140 ** 2)}M${base} 30A205 205 0 0 0 ${base - 86} ${235 - Math.sqrt(205 ** 2 - 86 ** 2)}`} fill="none" stroke="#3d4666" strokeDasharray="3 7" strokeWidth={2} />}
             <line x1={sun.x} y1={sun.y} x2={tip} y2={235} stroke="var(--color-sun)" strokeOpacity={0.55} strokeWidth={2} strokeDasharray="6 6" />
-            {flat && <circle cx={sun.x} cy={sun.y} r={20} fill="#ffd27a" />}
+            {flat && <circle cx={sun.x} cy={sun.y} r={20} fill="#e3c487" />}
             {flat && <line x1={base} y1={239} x2={tip} y2={239} stroke="#05060f" strokeWidth={9} strokeLinecap="round" />}
-            {flat && <line x1={base} y1={235} x2={base} y2={235 - STICK * k} stroke="#d9a566" strokeWidth={8} strokeLinecap="round" />}
+            {flat && <line x1={base} y1={235} x2={base} y2={235 - STICK * k} stroke="#c29c6e" strokeWidth={8} strokeLinecap="round" />}
             <text x={base + 16} y={170} fontSize={21} fill="var(--color-star)">720</text>
             <text x={16} y={272} fontSize={20} fill="var(--color-star)">{t('← North', '← வடக்கு')}</text>
             <text x={624} y={272} fontSize={20} fill="var(--color-star)" textAnchor="end">{t('South →', 'தெற்கு →')}</text>
             <text x={320} y={273} fontSize={22} fontWeight={700} fill="var(--color-sun)" textAnchor="middle">{zero ? t('no shadow', 'நிழல் இல்லை') : t(`shadow ${length.toFixed(0)}`, `நிழல் ${length.toFixed(0)}`)}</text>
             </>)}
-          </Stage3D>
+          </InkStage>
           <Slider label={t('Day of the year (at noon)', 'ஆண்டின் நாள் (நண்பகல்)')} value={day} min={1} max={365} onChange={setDay} display={dayLabel(day, lang)} accent="var(--color-sun)" />
           <div className="flex flex-wrap gap-2">
             {[EQUINOX, ...zeros].map((d, i) => (

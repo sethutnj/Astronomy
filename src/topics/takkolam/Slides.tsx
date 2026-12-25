@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Slider } from '../../components/Controls'
+import { Cut, Line } from '../../components/ink/Ink'
 import { useSlideNext } from '../../context/slide-keys'
 import { useLang } from '../../hooks/useLang'
 import { Ask } from '../concept/Ask'
-import { DawnSlide } from '../concept/DawnScene'
+import { ConceptSlide } from '../concept/ConceptSlide'
 import { Evidence } from '../concept/Evidence'
+import { InkEclipse } from '../concept/InkEclipse'
 import { Steps } from '../concept/Steps'
 import { Title } from '../concept/Text'
 import { Vimana } from '../concept/Vimana'
@@ -49,36 +51,36 @@ export function InscriptionSlide() {
   })
   const now = ASKS[idx]
   return (
-    <DawnSlide
+    <ConceptSlide
       label={t('Drawing: a stone slab carved with the eleven lines of the Tamil inscription', 'வரைபடம்: பதினொரு வரிக் கல்வெட்டு பொறித்த கற்பலகை')}
       light={0.5}
       phoneView={[850, 70, 570, 700]}
       text={
         <>
-          <Steps story={STORY} now={1} />
+          <Steps story={STORY} now={2} />
           <Title>{t('What does the inscription say?', 'கல்வெட்டு என்ன சொல்கிறது?')}</Title>
           <p className="mt-3 max-w-[36rem] text-lg leading-relaxed text-pretty lg:text-[1.2rem]">{t('Takkolam temple. The inscription records a gift.', 'தக்கோலம் கோயில் கல்வெட்டு. இதன் முக்கியச் செய்தி ஒரு கொடை.')}</p>
           <div className="mt-5 flex max-w-[34rem] flex-wrap gap-2" role="group" aria-label={t('Questions', 'கேள்விகள்')}>
             {ASKS.map((a, i) => (
-              <button key={a.part} type="button" aria-pressed={i === idx} onClick={() => setIdx(i)} className={`rounded-full border px-4 py-2 text-base font-semibold ${i === idx ? 'border-sun bg-sun text-[#05060f]' : 'border-space-600 bg-space-950/50 text-star hover:border-star'}`}>{t(...a.ask)}</button>
+              <button key={a.part} type="button" aria-pressed={i === idx} onClick={() => setIdx(i)} className={`rounded-md border px-4 py-2 text-base font-semibold ${i === idx ? 'border-sun bg-sun text-[#05060f]' : 'border-space-600 bg-space-950/50 text-star hover:border-star'}`}>{t(...a.ask)}</button>
             ))}
           </div>
           <p aria-live="polite" className="mt-5 max-w-[34rem] font-display text-xl leading-relaxed font-bold text-pretty text-sun lg:min-h-[3lh] lg:text-[1.5rem]">{t(...now.answer)}</p>
         </>
       }
     >
-      <path d="M884 742L878 420L890 118L930 92L1180 84L1352 96L1386 130L1392 460L1382 744Z" fill="#2a2432" stroke="#8d7a80" strokeWidth={3} strokeLinejoin="round" />
-      <path d="M884 742L878 420L890 118L930 92L1180 84L1352 96L1386 130L1392 460L1382 744Z" fill="url(#dawn-stone)" opacity={0.2} />
+      <Cut d="M884 742L878 420L890 118L930 92L1180 84L1352 96L1386 130L1392 460L1382 744Z" fill="#4d484c" w={4} edge={6} />
+      <Line d="M900 640l26 14l8 26M1370 250l-22 18l-4 24M1330 104l-8 16" w={2.4} color="#2e2a2d" />
       <g fontSize={34} fontWeight={600} lang="ta">
         {LINES.map((line, i) => (
           <text key={i} x={926} y={158 + i * 54} xmlSpace="preserve">
             {line.map(([text, part]) => (
-              <tspan key={text} fill={part === now.part ? '#ffc45c' : '#cfc5c8'} fillOpacity={part === now.part ? 1 : 0.85}>{text}</tspan>
+              <tspan key={text} fill={part === now.part ? '#ffc45c' : '#e4dccb'}>{text}</tspan>
             ))}
           </text>
         ))}
       </g>
-    </DawnSlide>
+    </ConceptSlide>
   )
 }
 
@@ -100,14 +102,14 @@ export function EclipseSlide() {
   const percent = Math.round(covered * 100)
   const gone = (minute - FIRST) / (LAST - FIRST)
   return (
-    <DawnSlide
+    <ConceptSlide
       label={t(`Drawing: the evening Sun with ${percent}% of its width covered by the Moon`, `வரைபடம்: விட்டத்தில் ${percent}% மறைக்கப்பட்ட மாலைச் சூரியன்`)}
       light={0.95 - gone * 0.25}
       sun={{ x: 1140, up: 300 - gone * 90, r: 160, moon }}
       phoneView={[860, 90, 560, 620]}
       text={
         <>
-          <Steps story={STORY} now={2} />
+          <Steps story={STORY} now={3} />
           <Title>{t('The Sun they saw that day', 'அன்று அவர்கள் பார்த்த சூரியன்')}</Title>
           <p className="mt-3 text-lg leading-snug font-semibold text-star/85 lg:text-[1.2rem]">{t('Takkolam, evening of 7 June 894', 'தக்கோலம், கி.பி. 894 ஜூன் 7, மாலை')}</p>
           <Ask
@@ -126,20 +128,17 @@ export function EclipseSlide() {
       }
       after={<p className="mt-4 text-base text-dim">{t('The Sun is drawn enlarged. Never look straight at the Sun.', 'சூரியன் பெரிதாக்கிக் காட்டப்பட்டுள்ளது. சூரியனை நேரடியாகப் பார்க்காதீர்கள்.')}</p>}
     >
-      <Vimana x={1330} y={618} h={120} />
-    </DawnSlide>
+      <Vimana ink x={1330} y={618} h={120} />
+    </ConceptSlide>
   )
 }
 
 /** One of the two possible eclipses, at its greatest. */
-function Candidate({ x, id, moon, date, note }: { x: number; id: string; moon: { x: number; y: number; k: number }; date: string; note: string }) {
-  const r = 88
+function Candidate({ x, moon, date, note }: { x: number; moon: { x: number; y: number; k: number }; date: string; note: string }) {
   return (
     <g>
-      <mask id={id}><circle cx={x} cy={330} r={r + 2} fill="#fff" /><circle cx={x + moon.x * r} cy={330 - moon.y * r} r={moon.k * r} fill="#000" /></mask>
-      <circle cx={x} cy={330} r={210} fill="url(#dawn-glow)" opacity={0.6} />
-      <circle cx={x} cy={330} r={r} fill="url(#dawn-disc)" mask={`url(#${id})`} />
-      <g textAnchor="middle" fill="var(--color-star)" stroke="#0d0a16" strokeWidth={5} paintOrder="stroke">
+      <InkEclipse x={x} y={320} r={96} moon={moon} />
+      <g textAnchor="middle" fill="var(--color-star)" stroke="#070a19" strokeWidth={6} paintOrder="stroke">
         <text x={x} y={474} fontSize={27} fontWeight={700}>{date}</text>
         <text x={x} y={508} fontSize={21}>{note}</text>
       </g>
@@ -150,13 +149,13 @@ function Candidate({ x, id, moon, date, note }: { x: number; id: string; moon: {
 export function KnowSlide() {
   const { t } = useLang()
   return (
-    <DawnSlide
+    <ConceptSlide
       label={t('Drawing: the two possible eclipses side by side, 18% covered in 894 and 39% covered in 895', 'வரைபடம்: சாத்தியமான இரு கிரகணங்கள்: 894-இல் 18%, 895-இல் 39% மறைப்பு')}
       light={0.7}
       phoneView={[850, 200, 580, 440]}
       text={
         <>
-          <Steps story={STORY} now={3} />
+          <Steps story={STORY} now={4} />
           <Title>{t('One inscription, two possible dates', 'ஒரு கல்வெட்டு, இரு நாட்கள்')}</Title>
           <Evidence
             known={[
@@ -170,9 +169,9 @@ export function KnowSlide() {
       }
       after={<p className="mt-3 text-sm text-dim">{t('Dates: Epigraphia Indica, volume 19. Eclipse views: our calculation.', 'நாட்கள்: எபிகிராபியா இண்டிகா, தொகுதி 19. கிரகணத் தோற்றம்: எங்கள் கணக்கீடு.')}</p>}
     >
-      <Candidate x={1005} id="eclipse-894" moon={moonAt(GREATEST).moon} date={t('7 June 894', '894 ஜூன் 7')} note={t('evening, 18%', 'மாலை, 18%')} />
-      <Candidate x={1270} id="eclipse-895" moon={OTHER} date={t('28 May 895', '895 மே 28')} note={t('morning, 39%', 'காலை, 39%')} />
-      <Vimana x={1130} y={640} h={105} />
-    </DawnSlide>
+      <Candidate x={1005} moon={moonAt(GREATEST).moon} date={t('7 June 894', '894 ஜூன் 7')} note={t('evening, 18%', 'மாலை, 18%')} />
+      <Candidate x={1270} moon={OTHER} date={t('28 May 895', '895 மே 28')} note={t('morning, 39%', 'காலை, 39%')} />
+      <Vimana ink x={1130} y={640} h={105} />
+    </ConceptSlide>
   )
 }

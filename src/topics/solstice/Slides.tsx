@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { PlayButton, Slider } from '../../components/Controls'
+import { Cut, InkStone } from '../../components/ink/Ink'
 import { useSlideNext } from '../../context/slide-keys'
 import { useLang } from '../../hooks/useLang'
 import { usePlayLoop } from '../../hooks/usePlayLoop'
 import { Ask } from '../concept/Ask'
-import { DawnSlide, Stone, type View } from '../concept/DawnScene'
+import { ConceptSlide } from '../concept/ConceptSlide'
 import { Evidence } from '../concept/Evidence'
+import type { View } from '../concept/scene'
 import { Steps } from '../concept/Steps'
 import { Title } from '../concept/Text'
 import { dayLabel, declination, RAD, type Bi } from '../tamil/lib'
@@ -20,10 +22,10 @@ const xOf = (south: number) => EAST_X + south * 9.4
 const calendarDay = (d: number) => ((d - 1) % 365) + 1
 
 /** The three outer stones as seen from the centre stone, north on the left. Distances are as reported, in feet. */
-const MARKERS: { x: number; h: number; kind: 0 | 1 | 2; feet: number; side: Bi; day: number }[] = [
-  { x: xOf(southOfEast(172)), h: 78, kind: 2, feet: 126, side: ['North-east', 'வடகிழக்கு'], day: 172 },
-  { x: EAST_X, h: 165, kind: 0, feet: 122, side: ['East', 'கிழக்கு'], day: 266 },
-  { x: xOf(southOfEast(356)), h: 118, kind: 1, feet: 126, side: ['South-east', 'தென்கிழக்கு'], day: 356 },
+const MARKERS: { x: number; h: number; feet: number; side: Bi; day: number }[] = [
+  { x: xOf(southOfEast(172)), h: 78, feet: 126, side: ['North-east', 'வடகிழக்கு'], day: 172 },
+  { x: EAST_X, h: 165, feet: 122, side: ['East', 'கிழக்கு'], day: 266 },
+  { x: xOf(southOfEast(356)), h: 118, feet: 126, side: ['South-east', 'தென்கிழக்கு'], day: 356 },
 ]
 const CENTRE = { x: EAST_X, y: 752 }
 const STONE_Y = 652
@@ -39,15 +41,15 @@ function Layout({ lit = -1, onPick }: { lit?: number; onPick?: (i: number) => vo
       </g>
       {MARKERS.map((m, i) => (
         <g key={m.x} className={onPick && 'cursor-pointer'} onClick={onPick && (() => onPick(i))}>
-          <Stone x={m.x} y={STONE_Y} h={m.h} kind={m.kind} lit={i === lit ? 0.9 : 0.2} />
+          <InkStone x={m.x} y={STONE_Y} h={m.h} lit={i === lit} />
           <g textAnchor={i === 1 ? 'start' : 'middle'} fontSize={21} fontWeight={600} fill={i === lit ? 'var(--color-sun)' : 'var(--color-star)'} stroke="#0d0a16" strokeWidth={5} paintOrder="stroke">
             <text x={m.x + (i === 1 ? 62 : 0)} y={STONE_Y + (i === 1 ? -34 : 32)}>{t(...m.side)}</text>
             <text x={m.x + (i === 1 ? 62 : 0)} y={STONE_Y + (i === 1 ? -8 : 58)}>{t(`${m.feet} feet`, `${m.feet} அடி`)}</text>
           </g>
         </g>
       ))}
-      <path d={`M${CENTRE.x - 62} ${CENTRE.y - 22}V${CENTRE.y + 8}A62 17 0 0 0 ${CENTRE.x + 62} ${CENTRE.y + 8}V${CENTRE.y - 22}Z`} fill="#55281f" />
-      <ellipse cx={CENTRE.x} cy={CENTRE.y - 22} rx={62} ry={17} fill="#9a4e36" />
+      <Cut d={`M${CENTRE.x - 62} ${CENTRE.y - 22}V${CENTRE.y + 8}A62 17 0 0 0 ${CENTRE.x + 62} ${CENTRE.y + 8}V${CENTRE.y - 22}Z`} fill="#8f4a35" w={3} edge={4} />
+      <Cut d={`M${CENTRE.x - 62} ${CENTRE.y - 22}a62 17 0 1 0 124 0a62 17 0 1 0 -124 0Z`} fill="#bf7052" w={3} />
       <text x={CENTRE.x + 78} y={CENTRE.y + 6} fontSize={21} fontWeight={600} fill="var(--color-star)">{t('Centre stone', 'மையக்கல்')}</text>
     </>
   )
@@ -62,7 +64,7 @@ export function StoneSlide() {
     return true
   })
   return (
-    <DawnSlide
+    <ConceptSlide
       label={t('Drawing: a low round centre stone with three standing stones to the north-east, east and south-east, before sunrise', 'வரைபடம்: விடியலுக்கு முன், வட்டமான மையக்கல்லும் வடகிழக்கு, கிழக்கு, தென்கிழக்கில் மூன்று கற்களும்')}
       light={picked === null ? 0.35 : 0.85}
       sun={picked === null ? undefined : { x: EAST_X, up: 52 }}
@@ -84,7 +86,7 @@ export function StoneSlide() {
       }
     >
       <Layout lit={picked === null ? -1 : 1} />
-    </DawnSlide>
+    </ConceptSlide>
   )
 }
 
@@ -128,7 +130,7 @@ export function SkySlide() {
           ? ['Each sunrise is a little further south.', 'ஒவ்வொரு நாளும் உதயம் சற்றுத் தெற்கே நகர்கிறது.']
           : ['Each sunrise is a little further north.', 'ஒவ்வொரு நாளும் உதயம் சற்று வடக்கே நகர்கிறது.']
   return (
-    <DawnSlide
+    <ConceptSlide
       label={t('Drawing: the sunrise moving along the horizon between the three stones through the year', 'வரைபடம்: ஆண்டு முழுவதும் மூன்று கற்களுக்கு இடையே தொடுவானத்தில் நகரும் சூரிய உதயம்')}
       light={0.85}
       sun={{ x: xOf(south), up: 52 }}
@@ -145,7 +147,7 @@ export function SkySlide() {
           <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t('Go to a date', 'நாளைத் தேர்ந்தெடு')}>
             {MARKERS.map((m) => {
               const on = Math.round(day) === m.day
-              return <button key={m.day} type="button" aria-pressed={on} onClick={() => go(m.day)} className={`rounded-full border px-4 py-2 text-base font-semibold ${on ? 'border-sun bg-sun text-[#05060f]' : 'border-space-600 bg-space-950/50 text-star hover:border-star'}`}>{dayLabel(m.day, lang)}</button>
+              return <button key={m.day} type="button" aria-pressed={on} onClick={() => go(m.day)} className={`rounded-md border px-4 py-2 text-base font-semibold ${on ? 'border-sun bg-sun text-[#05060f]' : 'border-space-600 bg-space-950/50 text-star hover:border-star'}`}>{dayLabel(m.day, lang)}</button>
             })}
           </div>
         </>
@@ -153,14 +155,14 @@ export function SkySlide() {
       after={<p className="mt-4 text-base text-dim">{t('Never look straight at the Sun.', 'சூரியனை நேரடியாகப் பார்க்காதீர்கள்.')}</p>}
     >
       <Layout lit={hit} onPick={(i) => go(MARKERS[i].day)} />
-    </DawnSlide>
+    </ConceptSlide>
   )
 }
 
 export function KnowSlide() {
   const { t } = useLang()
   return (
-    <DawnSlide
+    <ConceptSlide
       label={t('Drawing: the December Sun rising in line with the south-east stone', 'வரைபடம்: தென்கிழக்குக் கல்லுக்கு நேராக உதிக்கும் டிசம்பர் சூரியன்')}
       light={0.85}
       sun={{ x: MARKERS[2].x, up: 52 }}
@@ -184,6 +186,6 @@ export function KnowSlide() {
       after={<p className="mt-4 text-sm text-dim">{t('Source: Dinamalar and Dinakaran, 25 December 2023', 'ஆதாரம்: தினமலர், தினகரன், 25.12.2023')}</p>}
     >
       <Layout lit={2} />
-    </DawnSlide>
+    </ConceptSlide>
   )
 }

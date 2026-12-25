@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Callout, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import type { Item } from '../../components/lowpoly/items'
-import { Stage3D } from '../../components/lowpoly/Stage3D'
+import { InkStage } from '../../components/ink/InkStage'
 import { useLang } from '../../hooks/useLang'
 import { RAD, type Bi } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 type Land = { name: Bi; place: Bi; color: string; seasons: number[]; hours: number[]; mood: Bi }
 
@@ -30,11 +31,11 @@ const HOURS: Bi[] = [
 
 const ALL = [0, 1, 2, 3, 4, 5]
 const LANDS: Land[] = [
-  { name: ['Kurinji', 'குறிஞ்சி'], place: ['mountains', 'மலையும் மலை சார்ந்த இடமும்'], color: '#a78bfa', seasons: [3, 4], hours: [4], mood: ['Lovers meet in secret on cold midnights.', 'குளிர்ந்த நள்ளிரவில் காதலர் சந்திப்பு.'] },
-  { name: ['Mullai', 'முல்லை'], place: ['forests', 'காடும் காடு சார்ந்த இடமும்'], color: '#4ade9b', seasons: [2], hours: [3], mood: ['Waiting patiently through the rains for him to come home.', 'மழைக்காலத்தில் அவன் திரும்பி வரப் பொறுமையாகக் காத்திருத்தல்.'] },
-  { name: ['Marutham', 'மருதம்'], place: ['farmland', 'வயலும் வயல் சார்ந்த இடமும்'], color: '#ffd166', seasons: ALL, hours: [5, 0], mood: ['Quarrels as the sky grows light.', 'விடியும் வேளையில் ஊடல்.'] },
-  { name: ['Neithal', 'நெய்தல்'], place: ['seashore', 'கடலும் கடல் சார்ந்த இடமும்'], color: '#6ec3ff', seasons: ALL, hours: [2], mood: ['Longing as the Sun sinks and the boats are still out.', 'சூரியன் சாயும் வேளை, படகுகள் திரும்பாத ஏக்கம்.'] },
-  { name: ['Paalai', 'பாலை'], place: ['dry land', 'வறண்ட நிலம்'], color: '#ff8a5c', seasons: [0, 1, 5], hours: [1], mood: ['Parting, under a fierce noon Sun.', 'கொளுத்தும் நண்பகல் வெயிலில் பிரிவு.'] },
+  { name: ['Kurinji', 'குறிஞ்சி'], place: ['mountains', 'மலையும் மலை சார்ந்த இடமும்'], color: '#a690e5', seasons: [3, 4], hours: [4], mood: ['Lovers meet in secret on cold midnights.', 'குளிர்ந்த நள்ளிரவில் காதலர் சந்திப்பு.'] },
+  { name: ['Mullai', 'முல்லை'], place: ['forests', 'காடும் காடு சார்ந்த இடமும்'], color: '#56c291', seasons: [2], hours: [3], mood: ['Waiting patiently through the rains for him to come home.', 'மழைக்காலத்தில் அவன் திரும்பி வரப் பொறுமையாகக் காத்திருத்தல்.'] },
+  { name: ['Marutham', 'மருதம்'], place: ['farmland', 'வயலும் வயல் சார்ந்த இடமும்'], color: '#dfc077', seasons: ALL, hours: [5, 0], mood: ['Quarrels as the sky grows light.', 'விடியும் வேளையில் ஊடல்.'] },
+  { name: ['Neithal', 'நெய்தல்'], place: ['seashore', 'கடலும் கடல் சார்ந்த இடமும்'], color: '#7db7e1', seasons: ALL, hours: [2], mood: ['Longing as the Sun sinks and the boats are still out.', 'சூரியன் சாயும் வேளை, படகுகள் திரும்பாத ஏக்கம்.'] },
+  { name: ['Paalai', 'பாலை'], place: ['dry land', 'வறண்ட நிலம்'], color: '#dd8e6f', seasons: [0, 1, 5], hours: [1], mood: ['Parting, under a fierce noon Sun.', 'கொளுத்தும் நண்பகல் வெயிலில் பிரிவு.'] },
 ]
 
 /** A ring slice between two radii; angles run clockwise from the top. */
@@ -54,25 +55,25 @@ export function SeasonsSlide() {
   const land = LANDS[idx]
 
   const items: Item[] = [
-    ...SEASONS.map((_, i): Item => ({ k: 'wedge', r0: 112, r1: 204, a0: i * 60 + 1, a1: i * 60 + 59, color: land.seasons.includes(i) ? land.color : '#1a2048', raised: land.seasons.includes(i) })),
-    ...HOURS.map((_, i): Item => ({ k: 'wedge', r0: 28, r1: 107, a0: i * 60 + 1.5, a1: i * 60 + 58.5, color: land.hours.includes(i) ? land.color : '#12163a', raised: land.hours.includes(i) })),
+    ...SEASONS.map((_, i): Item => ({ k: 'wedge', r0: 112, r1: 204, a0: i * 60 + 1, a1: i * 60 + 59, color: land.seasons.includes(i) ? land.color : '#1d2350', raised: land.seasons.includes(i) })),
+    ...HOURS.map((_, i): Item => ({ k: 'wedge', r0: 28, r1: 107, a0: i * 60 + 1.5, a1: i * 60 + 58.5, color: land.hours.includes(i) ? land.color : '#151a3c', raised: land.hours.includes(i) })),
     { k: 'sun', x: 0, y: 0, r: 19 },
   ]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('Every landscape has its hour', 'ஒவ்வொரு நிலத்துக்கும் ஒரு பொழுது')}
       lead={t('Tolkappiyam, the oldest Tamil grammar we have, divides the year into six seasons and the day into its own set of hours, then gives each landscape its time. Pick one.', 'நமக்குக் கிடைத்த மிகப் பழைய தமிழ் இலக்கணமான தொல்காப்பியம், ஆண்டை ஆறு பெரும்பொழுதுகளாகவும் நாளைச் சிறுபொழுதுகளாகவும் பிரித்து, ஒவ்வொரு நிலத்துக்கும் உரிய பொழுதைக் கூறுகிறது. ஒன்றைத் தேர்ந்தெடுங்கள்.')}
       visual={
         <div className="flex flex-col items-center gap-4 rounded-2xl border border-space-700 bg-[#03040b] p-4 sm:flex-row">
-          <Stage3D viewBox={VIEW} label={t('Two rings: six seasons outside, six parts of the day inside', 'இரண்டு வளையங்கள்: வெளியே ஆறு பெரும்பொழுது, உள்ளே ஆறு சிறுபொழுது')} items={items} lift={-290} className="w-full min-w-0 sm:w-[74%]">
+          <InkStage viewBox={VIEW} label={t('Two rings: six seasons outside, six parts of the day inside', 'இரண்டு வளையங்கள்: வெளியே ஆறு பெரும்பொழுது, உள்ளே ஆறு சிறுபொழுது')} items={items} className="w-full min-w-0 sm:w-[74%]">
             {(flat) => (<>
             {SEASONS.map((s, i) => {
               const on = land.seasons.includes(i)
               const p = at(i, 160)
               return (
                 <g key={s.name[0]}>
-                  {flat && <path d={slice(i, 112, 206)} fill={on ? land.color : '#10142c'} stroke="#2c3463" />}
+                  {flat && <path d={slice(i, 112, 206)} fill={on ? land.color : '#10142c'} stroke="#353a5a" />}
                   <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize={t('16.5', '16')} fontWeight={700} fill={on ? '#05060f' : 'var(--color-star)'}>{t(...s.name)}</text>
                   {t(...s.en) && <text x={p.x} y={p.y + 22} textAnchor="middle" fontSize={15.5} fill={on ? '#05060f' : 'var(--color-dim)'}>{t(...s.en)}</text>}
                 </g>
@@ -83,13 +84,13 @@ export function SeasonsSlide() {
               const p = at(i, 73)
               return (
                 <g key={h[0]}>
-                  {flat && <path d={slice(i, 28, 107)} fill={on ? land.color : '#0b0d1f'} stroke="#2c3463" />}
+                  {flat && <path d={slice(i, 28, 107)} fill={on ? land.color : '#0b0d1f'} stroke="#353a5a" />}
                   <text x={p.x} y={p.y + 5} textAnchor="middle" fontSize={15.5} fontWeight={on ? 700 : 400} fill={on ? '#05060f' : 'var(--color-star)'}>{t(...h)}</text>
                 </g>
               )
             })}
             </>)}
-          </Stage3D>
+          </InkStage>
           <div className="flex flex-wrap justify-center gap-2 sm:flex-1 sm:flex-col">
             {LANDS.map((l, i) => (
               <button
@@ -97,7 +98,7 @@ export function SeasonsSlide() {
                 type="button"
                 aria-pressed={i === idx}
                 onClick={() => setIdx(i)}
-                className={`rounded-full border px-4 py-1.5 text-base font-medium ${i === idx ? 'text-space-950' : 'text-star hover:bg-space-800'}`}
+                className={`rounded-full border px-4 py-1.5 text-base font-medium ${i === idx ? 'text-[#05060f]' : 'text-star hover:bg-space-800'}`}
                 style={{ borderColor: l.color, background: i === idx ? l.color : undefined }}
               >
                 {t(...l.name)}

@@ -19,6 +19,7 @@ import { solsticeSlides } from '../topics/solstice'
 import { starsSlides } from '../topics/stars'
 import { takkolamSlides } from '../topics/takkolam'
 import { tamilSlides } from '../topics/tamil'
+import { telescopeSlides } from '../topics/telescope'
 
 export type Slide = { id: string; title: string; Component: ComponentType }
 
@@ -226,31 +227,43 @@ export const closing: Topic = {
   slides: [{ id: 'thank-you', title: 'Thank you', Component: ClosingSlide }],
 }
 
-/** The stories on the Stone and Sky page (/concept), each told as stone, sky and evidence: short sets of slides of their own, outside the course and its slide order. */
+/** The concepts page (/concept): each entry is everything about one thing, a short set of slides of its own outside the course order. Its parts are named in topics/concept/parts.ts. */
 export const concepts: Topic[] = [
+  {
+    id: 'telescope',
+    number: topics.length + 3,
+    title: 'The telescope',
+    tagline: 'What it does, who made it, and what you will see.',
+    titleTa: 'தொலைநோக்கி',
+    taglineTa: 'என்ன செய்கிறது, யார் உருவாக்கியது, என்ன தெரியும்.',
+    accent: '#8cc8ff',
+    phase: 6,
+    demos: [],
+    slides: telescopeSlides,
+  },
+  {
+    id: 'takkolam-eclipse',
+    number: topics.length + 2,
+    title: 'Chola inscriptions',
+    tagline: 'Eclipses recorded on temple walls, and what they tell us.',
+    titleTa: 'சோழர் கல்வெட்டுகள்',
+    taglineTa: 'கோயில் சுவர்களில் பதிவான கிரகணங்களும் அவை சொல்லும் செய்தியும்.',
+    accent: '#ff8a3d',
+    phase: 6,
+    demos: [],
+    slides: takkolamSlides,
+  },
   {
     id: 'solstice-sunrise',
     number: topics.length + 1,
-    title: 'The Sun’s last day south',
+    title: 'Sun stones',
     tagline: 'Do three stones near Kalaiyarkovil mark the sunrise?',
-    titleTa: 'சூரியனின் தெற்கு எல்லை',
+    titleTa: 'சூரியக் கற்கள்',
     taglineTa: 'காளையார்கோவில் அருகே உள்ள மூன்று கற்கள் சூரிய உதயத்தைக் குறிக்கின்றனவா?',
     accent: '#ffb347',
     phase: 6,
     demos: [],
     slides: solsticeSlides,
-  },
-  {
-    id: 'takkolam-eclipse',
-    number: topics.length + 2,
-    title: 'An eclipse carved in stone',
-    tagline: 'What did the eclipse in the Takkolam inscription look like?',
-    titleTa: 'கல்வெட்டில் ஒரு சூரிய கிரகணம்',
-    taglineTa: 'தக்கோலம் கல்வெட்டு சொல்லும் சூரிய மறைப்பு எப்படி இருந்தது?',
-    accent: '#ff8a3d',
-    phase: 6,
-    demos: [],
-    slides: takkolamSlides,
   },
 ]
 export const isConcept = (topicId: string) => concepts.some((c) => c.id === topicId)

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Slider } from '../../components/Controls'
-import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Callout, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import type { Item } from '../../components/lowpoly/items'
-import { Stage3D } from '../../components/lowpoly/Stage3D'
+import { InkStage } from '../../components/ink/InkStage'
 import { useLang } from '../../hooks/useLang'
 import { dayLabel, declination, RAD } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 const LAT = 10.8 // Thanjavur
 const HORIZON = 250
@@ -17,7 +18,7 @@ const JUNE = sunriseAzimuth(172)
 const DEC = sunriseAzimuth(355)
 
 function Stone({ x, h, lit }: { x: number; h: number; lit: boolean }) {
-  return <path d={`M${x - 13} ${HORIZON + 34}L${x - 9} ${HORIZON - h}Q${x} ${HORIZON - h - 10} ${x + 8} ${HORIZON - h + 3}L${x + 13} ${HORIZON + 34}Z`} fill={lit ? '#7a5a34' : '#2a2f4d'} stroke={lit ? 'var(--color-sun)' : '#4a5284'} strokeWidth={2} />
+  return <path d={`M${x - 13} ${HORIZON + 34}L${x - 9} ${HORIZON - h}Q${x} ${HORIZON - h - 10} ${x + 8} ${HORIZON - h + 3}L${x + 13} ${HORIZON + 34}Z`} fill={lit ? '#6f593f' : '#303347'} stroke={lit ? 'var(--color-sun)' : '#53597b'} strokeWidth={2} />
 }
 
 const VIEW = [0, 70, 640, 252] as const
@@ -36,7 +37,7 @@ export function StonesSlide() {
 
   const items: Item[] = [
     { k: 'sun', x, y: HORIZON - 12, r: 27, z: -260 },
-    { k: 'ground', y: 286, horizon: HORIZON, colors: ['#2b3060', '#1a1d3e'] },
+    { k: 'ground', y: 286, horizon: HORIZON, colors: ['#333758', '#202238'] },
     ...spots.flatMap((s): Item[] => [
       { k: 'stone', x: xOf(s.az) - 40, y: 286, h: 92, lit: hit === s },
       { k: 'stone', x: xOf(s.az) + 40, y: 286, h: 80, lit: hit === s },
@@ -44,15 +45,15 @@ export function StonesSlide() {
   ]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('Stones that watch the Sun', 'சூரியனைப் பார்க்கும் கற்கள்')}
       lead={t('The Sun does not rise at the same place every day. Mark its furthest points with stones and you have a calendar that never needs winding.', 'சூரியன் தினமும் ஒரே இடத்தில் உதிப்பதில்லை. அது செல்லும் கடைசி இடங்களைக் கற்களால் குறித்துவிட்டால், எப்போதும் நிற்காத ஒரு நாட்காட்டி கிடைக்கும்.')}
       visual={
         <div className="space-y-4 rounded-2xl border border-space-700 bg-[#03040b] p-4">
-          <Stage3D viewBox={VIEW} label={t('View of the eastern horizon at sunrise, with standing stones marking the solstices and equinox', 'சூரிய உதயத்தில் கிழக்குத் தொடுவானம்; திருப்ப நாட்களையும் சம இரவு நாளையும் குறிக்கும் நெடுங்கற்கள்')} items={items} lift={180} sky="linear-gradient(#0d1433, #5a3550 50%, #e08548 72%)" className="w-full rounded-xl">
+          <InkStage viewBox={VIEW} label={t('View of the eastern horizon at sunrise, with standing stones marking the solstices and equinox', 'சூரிய உதயத்தில் கிழக்குத் தொடுவானம்; திருப்ப நாட்களையும் சம இரவு நாளையும் குறிக்கும் நெடுங்கற்கள்')} items={items} className="w-full rounded-xl">
             {(flat) => (<>
-            {flat && <circle cx={x} cy={HORIZON - 14} r={24} fill="#ffd27a" />}
-            {flat && <rect y={HORIZON} width="640" height="80" fill="#1a1d3e" />}
+            {flat && <circle cx={x} cy={HORIZON - 14} r={24} fill="#e3c487" />}
+            {flat && <rect y={HORIZON} width="640" height="80" fill="#202238" />}
             {spots.map((s) => {
               const sx = xOf(s.az)
               const lit = hit === s
@@ -68,7 +69,7 @@ export function StonesSlide() {
             <text x={320} y={98} fontSize={20} fill="var(--color-star)" textAnchor="middle">{t('East', 'கிழக்கு')}</text>
             <text x={624} y={98} fontSize={20} fill="var(--color-star)" textAnchor="end">{t('South →', 'தெற்கு →')}</text>
             </>)}
-          </Stage3D>
+          </InkStage>
           <Slider label={t('Day of the year', 'ஆண்டின் நாள்')} value={day} min={1} max={365} onChange={setDay} display={dayLabel(day, lang)} accent="var(--color-sun)" />
         </div>
       }

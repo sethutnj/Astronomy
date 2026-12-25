@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Slider } from '../../components/Controls'
-import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Callout, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import type { Item } from '../../components/lowpoly/items'
-import { Stage3D } from '../../components/lowpoly/Stage3D'
+import { InkStage } from '../../components/ink/InkStage'
 import { useLang } from '../../hooks/useLang'
 import { dayLabel } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 /**
  * The almanacs' year (365.2588 days) is longer than the civil calendar's (365.2425),
@@ -34,24 +35,24 @@ export function NewYearSlide() {
 
   const items: Item[] = [
     { k: 'rod', from: [24, 148], to: [616, 148], r: 5, color: '#4a5499', z: -30 },
-    { k: 'box', x: Math.min(x(EQUINOX), x(day)), y: 137, w: Math.abs(x(day) - x(EQUINOX)), h: 22, color: '#a8641f', z: -28 },
+    { k: 'box', x: Math.min(x(EQUINOX), x(day)), y: 137, w: Math.abs(x(day) - x(EQUINOX)), h: 22, color: '#b98d4e', z: -28 },
     { k: 'earth', x: x(EQUINOX), y: 148, r: 21 },
     { k: 'sun', x: x(day), y: 148, r: 25, z: 26 },
   ]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('Why is Tamil New Year in April?', 'தமிழ்ப் புத்தாண்டு ஏன் ஏப்ரலில்?')}
       lead={t('Chittirai 1 is the day the Sun enters Mesham, measured against the stars. The seasons follow the equinox instead. Slide back through time and watch the two dates meet.', 'விண்மீன்களை வைத்து அளக்கும்போது, சூரியன் மேஷத்தில் நுழையும் நாளே சித்திரை 1. ஆனால் பருவங்கள் சம இரவு நாளைப் பின்பற்றுகின்றன. காலத்தில் பின்னே சென்று இரண்டும் சந்திப்பதைப் பாருங்கள்.')}
       visual={
         <div className="space-y-4 rounded-2xl border border-space-700 bg-[#03040b] p-4">
-          <Stage3D viewBox={VIEW} label={t(`In the year ${year}, Tamil New Year falls ${gap} days after the equinox`, `${year}-இல் தமிழ்ப் புத்தாண்டு சம இரவு நாளுக்கு ${gap} நாட்களுக்குப் பின்`)} items={items} lift={60} className="w-full">
+          <InkStage viewBox={VIEW} label={t(`In the year ${year}, Tamil New Year falls ${gap} days after the equinox`, `${year}-இல் தமிழ்ப் புத்தாண்டு சம இரவு நாளுக்கு ${gap} நாட்களுக்குப் பின்`)} items={items} className="w-full">
             {(flat) => (<>
             {flat && <rect x={Math.min(x(EQUINOX), x(day))} y={112} width={Math.abs(x(day) - x(EQUINOX))} height={36} fill="var(--color-sun)" opacity={0.22} />}
-            {flat && <line x1={30} y1={148} x2={610} y2={148} stroke="#4a5284" strokeWidth={3} />}
+            {flat && <line x1={30} y1={148} x2={610} y2={148} stroke="#53597b" strokeWidth={3} />}
             {TICKS.map((d) => (
               <g key={d}>
-                <line x1={x(d)} y1={148} x2={x(d)} y2={158} stroke="#4a5284" strokeWidth={2} />
+                <line x1={x(d)} y1={148} x2={x(d)} y2={158} stroke="#53597b" strokeWidth={2} />
                 <text x={x(d)} y={189} fontSize={18} fill="var(--color-dim)" textAnchor="middle">{dayLabel(d, lang)}</text>
               </g>
             ))}
@@ -64,7 +65,7 @@ export function NewYearSlide() {
             <text x={x(day)} y={36} fontSize={22} fontWeight={700} fill="var(--color-sun)" textAnchor="middle">{t('Chittirai 1', 'சித்திரை 1')}</text>
             <text x={x(day)} y={62} fontSize={20} fill="var(--color-star)" textAnchor="middle">{dayLabel(day, lang)}</text>
             </>)}
-          </Stage3D>
+          </InkStage>
           <Slider label={t('Year', 'ஆண்டு')} value={year} min={400} max={2600} step={1} onChange={setYear} display={String(year)} accent="var(--color-sun)" />
           <div className="flex flex-wrap gap-2">
             {[500, 1000, 2026, 2600].map((y) => (

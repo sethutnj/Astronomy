@@ -23,7 +23,7 @@ export function Ask({ question, options, answer, picked, onPick }: Props) {
           const right = done && i === answer
           const wrong = done && i === picked && i !== answer
           return (
-            <button key={o[0]} type="button" disabled={done} onClick={() => onPick(i)} className={`rounded-full border px-5 py-2 text-lg font-semibold ${right ? 'border-aurora bg-aurora text-[#05060f]' : wrong ? 'border-[#ff8a8a] text-[#ffb3b3]' : done ? 'border-space-700 text-dim' : 'border-space-600 bg-space-950/50 text-star hover:border-star'}`}>
+            <button key={o[0]} type="button" disabled={done} onClick={() => onPick(i)} className={`rounded-md border px-5 py-2 text-lg font-semibold ${right ? 'border-aurora bg-aurora text-[#05060f]' : wrong ? 'border-[#ff8a8a] text-[#ffb3b3]' : done ? 'border-space-700 text-dim' : 'border-space-600 bg-space-950/50 text-star hover:border-star'}`}>
               {right && '✓ '}{wrong && '✗ '}{t(...o)}
             </button>
           )

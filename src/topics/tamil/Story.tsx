@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Segmented } from '../../components/Controls'
-import { Callout, DemoSlide, Panel } from '../../components/DemoSlide'
+import { Callout, Panel } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import { useLang } from '../../hooks/useLang'
 import type { Bi } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 type Era = 'stones' | 'poems' | 'temples' | 'telescopes' | 'space'
 type Event = { when: Bi; name: Bi; text: Bi; debated?: Bi }
@@ -128,7 +129,7 @@ export function StorySlide() {
   const ev = events[idx]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('Four thousand years under one sky', 'ஒரே வானத்தின் கீழ் நான்காயிரம் ஆண்டுகள்')}
       lead={t('From iron-age villages to Moon landings: pick an age, then an event. A dashed ring means scholars still debate it.', 'இரும்புக் கால ஊர்கள் முதல் நிலவுப் பயணங்கள் வரை: ஒரு காலத்தையும் பிறகு ஒரு நிகழ்வையும் தேர்ந்தெடுங்கள். கோடிட்ட வளையம் என்றால், அறிஞர்கள் இன்னும் விவாதிக்கிறார்கள்.')}
       visual={

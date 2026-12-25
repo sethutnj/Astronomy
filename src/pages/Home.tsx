@@ -9,7 +9,7 @@ import type { Item } from '../components/lowpoly/items'
 import { Stage3D } from '../components/lowpoly/Stage3D'
 import { MoreMenu } from '../components/MoreMenu'
 import { TopicPicture } from '../components/TopicPicture'
-import { TempleNight } from '../components/TempleNight'
+import { TempleCard } from '../components/ink/Doodles'
 import { TonightCard } from '../components/TonightCard'
 import { topicText, topics, type Topic } from '../data/topics'
 import { useLang } from '../hooks/useLang'
@@ -111,15 +111,15 @@ function TamilFeature() {
     <Link
       to={`/topic/${TAMIL.id}/1`}
       onClick={(e) => open(e, `/topic/${TAMIL.id}/1`, '[data-view]')}
-      className="group relative flex h-full min-h-[11.5rem] flex-col overflow-hidden rounded-2xl border border-tasc/40 bg-[#0b0d2a] transition-[border-color,scale] duration-150 ease-snappy hover:border-tasc active:scale-[0.99]"
+      className="group relative flex h-full min-h-[11.5rem] flex-col overflow-hidden rounded-2xl border border-space-700/80 bg-space-900 transition-[border-color,scale] duration-150 ease-snappy hover:border-tasc active:scale-[0.99]"
     >
-      <TempleNight className="absolute inset-0 h-full w-full opacity-60 saturate-[0.7] transition-opacity duration-300 ease-snappy group-hover:opacity-80" label={t('The Big Temple of Thanjavur under a full Moon, with Orion in the sky', 'முழு நிலவின் கீழ் தஞ்சைப் பெரிய கோயில், வானில் மிருகசீரிடம்')} />
+      <TempleCard className="absolute inset-0 h-full w-full opacity-75 transition-opacity duration-300 ease-snappy group-hover:opacity-100" label={t('A temple tower under a full Moon and stars', 'முழு நிலவுக்கும் விண்மீன்களுக்கும் கீழ் ஒரு கோயில் கோபுரம்')} />
       <span className="relative z-10 px-4 py-3">
         <span className="flex items-center justify-between gap-3">
           <span className="font-display text-xl leading-tight font-extrabold text-star">{text.title}</span>
           <ChevronRight className="h-5 w-5 shrink-0 text-tasc transition-transform duration-150 ease-snappy group-hover:translate-x-1" />
         </span>
-        <span className="mt-1 block text-base leading-snug text-[#e6e0f2]">{text.tagline}</span>
+        <span className="mt-1 block text-base leading-snug text-dim">{text.tagline}</span>
       </span>
     </Link>
   )
@@ -168,8 +168,8 @@ function Intro() {
       <h1 className={`font-display font-extrabold text-balance text-star ${lang === 'ta' ? 'text-4xl leading-[1.15] lg:text-[3.25rem]' : 'text-6xl leading-[0.95] tracking-[-0.035em] lg:text-[4.25rem]'}`}>
         {t('Exploring the Universe', 'பிரபஞ்சத்தை ஆராய்வோம்')}
       </h1>
-      <p className="mt-4 text-lg leading-snug max-w-[24rem] text-pretty text-dim">
-        {t('A hands-on tour of astronomy for school and college students.', 'பள்ளி, கல்லூரி மாணவர்களுக்கான செயல்முறை வானியல் பயணம்.')}
+      <p className="mt-4 text-lg leading-snug max-w-[24rem] whitespace-pre-line text-dim">
+        {t('What we know is a handful of sand.\nWhat we don’t is a whole universe.', 'கற்றது கைமண் அளவு, கல்லாதது உலகளவு.')}
       </p>
       <div className="mt-5">
         <Link

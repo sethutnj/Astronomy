@@ -23,6 +23,8 @@ type Props = {
   notesBeside?: boolean
   /** A key fact for the foot of the side panel, on slides whose panel has room. */
   fact?: FactId
+  /** A drawn border under the title. */
+  border?: ReactNode
 }
 
 function KeyFact({ id }: { id: FactId }) {
@@ -53,7 +55,7 @@ function splitPanel(panel: ReactNode) {
  * top, a large picture on the left and one panel on the right, always in the same places. On phones
  * and small tablets the parts are stacked.
  */
-export function DemoSlide({ title, lead, visual, panel, notesBeside = false, fact }: Props) {
+export function DemoSlide({ title, lead, visual, panel, notesBeside = false, fact, border }: Props) {
   const wide = useWide()
   const [stage, setStage] = useState<HTMLElement | null>(null)
   const frame = useMemo(() => ({ stage }), [stage])
@@ -63,6 +65,7 @@ export function DemoSlide({ title, lead, visual, panel, notesBeside = false, fac
       <Frame value={frame}>
         <div data-frame className="flex h-full flex-col">
           <h1 className="font-display text-[2.375rem] leading-[1.1] font-extrabold tracking-[-0.025em] whitespace-nowrap">{title}</h1>
+          {border}
           {/* Always two lines tall, so the picture starts at the same height on every slide */}
           <p className="mt-1 min-h-[2lh] max-w-[76rem] text-[1.0625rem] leading-snug text-pretty text-dim">{lead}</p>
           <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_35%] gap-4">
@@ -81,6 +84,7 @@ export function DemoSlide({ title, lead, visual, panel, notesBeside = false, fac
   return (
     <div className="mx-auto w-full max-w-7xl">
       <h1 className="font-display text-3xl leading-[1.05] font-extrabold tracking-[-0.025em] text-balance sm:text-[2.625rem]">{title}</h1>
+      {border}
       {lead && <p className="mt-2 max-w-5xl text-lg leading-snug text-pretty text-dim">{lead}</p>}
       <div className="mt-4 space-y-3">
         {visual}

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Callout, DemoSlide, Panel } from '../../components/DemoSlide'
+import { Callout, Panel } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import { Term } from '../../components/Term'
 import { useLang } from '../../hooks/useLang'
 import type { Bi } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 type Person = { year: string; name: Bi; from: Bi; role: Bi; text: Bi }
 
@@ -22,7 +23,7 @@ export function PeopleSlide() {
   const p = PEOPLE[idx]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('From Tamil classrooms to the Moon and the Sun', 'தமிழ் வகுப்பறையிலிருந்து நிலவுக்கும் சூரியனுக்கும்')}
       lead={t('All three Chandrayaan project directors, and the leader of India’s Sun mission, come from Tamil Nadu. Meet some of them.', 'மூன்று சந்திரயான் திட்ட இயக்குநர்களும், இந்தியாவின் சூரியத் திட்டத் தலைவரும் தமிழ்நாட்டைச் சேர்ந்தவர்கள். சிலரைச் சந்திப்போம்.')}
       visual={

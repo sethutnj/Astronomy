@@ -1,10 +1,9 @@
 import { useId, type ReactNode } from 'react'
-import { useWide } from '../../hooks/useWide'
+import { HORIZON, type View } from './scene'
 
-/** The one place every slide of this story shows: a field at dawn, looking south-east. x grows towards the south. */
+/** A field at dawn or dusk, for the event pictures. */
 const W = 1600
 const H = 800
-export const HORIZON = 600
 
 /** Repeatable "random" numbers from 0 to 1, so the drawing is the same every time. */
 const rnd = (n: number) => {
@@ -40,28 +39,6 @@ function Palmyra({ x, h }: { x: number; h: number }) {
   )
 }
 
-/** Outlines of three standing stones, one unit tall, rough and a little uneven like split granite. */
-const STONES = [
-  'M-.2 .02L-.215 -.3L-.18 -.62L-.15 -.88L-.06 -.985L.04 -1L.12 -.93L.165 -.7L.2 -.36L.215 .02Z',
-  'M-.17 .02L-.19 -.34L-.165 -.7L-.1 -.93L.02 -1L.1 -.955L.135 -.76L.17 -.4L.19 .02Z',
-  'M-.23 .02L-.22 -.28L-.2 -.6L-.2 -.82L-.1 -.95L.05 -.98L.16 -1L.19 -.72L.2 -.34L.225 .02Z',
-]
-
-export function Stone({ x, y, h, kind = 0, lit = 0.35 }: { x: number; y: number; h: number; kind?: 0 | 1 | 2; lit?: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <ellipse rx={h * 0.34} ry={h * 0.045} cy={h * 0.015} fill="#04040c" opacity={0.7} />
-      <g transform={`scale(${h})`}>
-        <path d={STONES[kind]} fill="#262338" />
-        <path d={STONES[kind]} fill="url(#dawn-stone)" style={{ opacity: lit, transition: 'opacity 400ms' }} />
-        <path d={STONES[kind]} fill="#000" filter="url(#dawn-rough)" opacity={0.5} />
-        <path d={STONES[kind]} fill="none" stroke="#ffc27a" strokeWidth={0.012} strokeLinejoin="round" style={{ opacity: Math.min(1, lit * 1.1), transition: 'opacity 400ms' }} />
-      </g>
-    </g>
-  )
-}
-
-export type View = readonly [x: number, y: number, width: number, height: number]
 export type SunSpot = {
   x: number
   /** Height of its centre above the horizon. */
@@ -133,33 +110,5 @@ export function DawnArt({ light, sun, view: [x, y, w, h], children }: ArtProps) 
     <path d={GRASS} fill="none" stroke="#07070f" strokeWidth={2} />
       {children}
     </>
-  )
-}
-
-type Props = Omit<ArtProps, 'view'> & {
-  label: string
-  /** Part of the picture shown on phones. */
-  phoneView?: View
-  /** The words and controls, over the open sky on the left. */
-  text: ReactNode
-  /** Further reading and sources. On phones these go under the picture, so controls sit right above it. */
-  after?: ReactNode
-}
-
-/** A full-frame picture with words over the sky. On phones the words come first and the picture sits under them. */
-export function DawnSlide({ label, phoneView = [840, 330, 640, 470], text, after, children, ...art }: Props) {
-  const wide = useWide()
-  const view: View = wide ? [0, 0, W, H] : phoneView
-  return (
-    <div data-frame={wide ? '' : undefined} className="stage relative flex flex-col overflow-hidden rounded-2xl border border-space-700 bg-[#070a1e] text-star lg:h-full">
-      <svg viewBox={view.join(' ')} preserveAspectRatio="xMidYMax slice" className={wide ? 'absolute inset-0 h-full w-full' : 'order-2 w-full'} role="img" aria-label={label}>
-        <DawnArt {...art} view={view}>
-          {wide && <rect width={W} height={H} fill="url(#dawn-shade)" />}
-          {children}
-        </DawnArt>
-      </svg>
-      <div className="relative order-1 flex flex-col px-5 pt-6 pb-2 lg:h-full lg:w-[52%] lg:justify-center lg:py-4 lg:pr-4 lg:pl-12">{text}{wide && after}</div>
-      {!wide && after && <div className="relative order-3 px-5 pb-5">{after}</div>}
-    </div>
   )
 }

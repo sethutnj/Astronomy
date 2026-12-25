@@ -210,11 +210,11 @@ export default function Presenter() {
         <nav aria-label={t('Where you are', 'நீங்கள் இருக்கும் இடம்')} className="flex min-w-0 flex-1 items-center gap-2 text-sm">
           <Link
             to={story ? '/concept' : '/'}
-            title={story ? t('All stories', 'அனைத்துக் கதைகள்') : `${t('All topics', 'அனைத்துத் தலைப்புகள்')} (H)`}
+            title={story ? t('All concepts', 'அனைத்துக் கருத்துகள்') : `${t('All topics', 'அனைத்துத் தலைப்புகள்')} (H)`}
             className={`shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-dim transition-colors duration-150 ease-snappy hover:bg-space-800 hover:text-star ${story ? 'flex pointer-coarse:min-h-[44px]' : 'hidden sm:flex'}`}
           >
             <Grid className="h-4 w-4" />
-            {story ? t('Stone and Sky', 'கல்லும் வானமும்') : t('Topics', 'தலைப்புகள்')}
+            {story ? t('Concepts', 'கருத்துகள்') : t('Topics', 'தலைப்புகள்')}
           </Link>
           <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-dim/60 sm:block" />
           <span className="flex min-w-0 items-center gap-2.5">
@@ -226,7 +226,7 @@ export default function Presenter() {
 
         {/* One toolbar for every setting, instead of a row of separate pills. */}
         <div className="flex shrink-0 items-center gap-1.5">
-          {/* A Stone and Sky story and the thank-you slide read the same at both levels */}
+          {/* A concept and the thank-you slide read the same at both levels */}
           {inCourse && <span className="hidden sm:contents">
             <LevelToggle />
           </span>}

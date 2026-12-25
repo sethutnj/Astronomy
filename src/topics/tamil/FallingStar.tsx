@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { PlayButton, Slider } from '../../components/Controls'
-import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
+import { Callout, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import type { Item } from '../../components/lowpoly/items'
-import { Stage3D } from '../../components/lowpoly/Stage3D'
+import { InkStage } from '../../components/ink/InkStage'
 import { useLang } from '../../hooks/useLang'
 import { usePlayLoop } from '../../hooks/usePlayLoop'
 import { RAD, type Bi } from './lib'
+import { TamilSlide } from './TamilSlide'
 
 /** Hours after sunset when the poem's star fell, from the star positions it gives (Venkateswaran & Kapoor 2026). */
 const FALL = 6.5
@@ -57,7 +58,7 @@ export function FallingStarSlide() {
   ]
 
   return (
-    <DemoSlide
+    <TamilSlide
       title={t('The night a star fell for a king', 'மன்னனுக்காக ஒரு மீன் விழுந்த இரவு')}
       lead={
         <>
@@ -68,7 +69,7 @@ export function FallingStarSlide() {
       }
       visual={
         <div className="space-y-4 rounded-2xl border border-space-700 bg-[#03040b] p-4">
-          <Stage3D viewBox={VIEW} label={t('Night sky facing south. Star groups rise on the left and set on the right; near midnight a fireball crosses the sky', 'தெற்கு நோக்கிய இரவு வானம். இடப்புறம் உதிக்கும் விண்மீன்கள் வலப்புறம் மறைகின்றன; நள்ளிரவில் ஓர் எரிகல் கடக்கிறது')} items={items} lift={150} sky="linear-gradient(#050818, #0d1638 90%)" className="w-full rounded-xl">
+          <InkStage viewBox={VIEW} label={t('Night sky facing south. Star groups rise on the left and set on the right; near midnight a fireball crosses the sky', 'தெற்கு நோக்கிய இரவு வானம். இடப்புறம் உதிக்கும் விண்மீன்கள் வலப்புறம் மறைகின்றன; நள்ளிரவில் ஓர் எரிகல் கடக்கிறது')} items={items} className="w-full rounded-xl">
             {(flat) => (<>
             <defs>
               <clipPath id="sky229"><rect width="640" height={GROUND} /></clipPath>
@@ -88,7 +89,7 @@ export function FallingStarSlide() {
                 return (
                   <g key={g.name[0]}>
                     {flat && g.stars.map(([dx, dy], i) => <circle key={i} cx={p.x + dx} cy={p.y + dy} r={3.4} fill="#6ec3ff" />)}
-                    <text x={p.x} y={p.y - 22} textAnchor={anchor} fontSize={20} fill="#a9dcff">{t(...g.name)}</text>
+                    <text x={p.x} y={p.y - 22} textAnchor={anchor} fontSize={20} fontWeight={700} fill="var(--color-star)">{t(...g.name)}</text>
                   </g>
                 )
               })}
@@ -104,7 +105,7 @@ export function FallingStarSlide() {
             <text x={320} y={328} fontSize={20} fill="var(--color-dim)" textAnchor="middle">{t('South', 'தெற்கு')}</text>
             <text x={626} y={328} fontSize={20} fill="var(--color-dim)" textAnchor="end">{t('West: setting', 'மேற்கு: மறைவு')}</text>
             </>)}
-          </Stage3D>
+          </InkStage>
           <div className="flex items-end gap-4">
             <PlayButton
               playing={playing}

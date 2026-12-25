@@ -4,7 +4,7 @@ import { useLang } from '../hooks/useLang'
 import { bi } from '../lib/bi'
 
 const PAGES = [
-  ['/concept', bi('Stone and Sky', 'கல்லும் வானமும்')],
+  ['/concept', bi('Concepts', 'கருத்துகள்')],
   ['/glossary', bi('Glossary', 'கலைச்சொல் அகராதி')],
   ['/notes', bi('Notes', 'குறிப்புகள்')],
 ] as const

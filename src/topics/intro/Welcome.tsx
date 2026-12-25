@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { ChangingWord } from '../../components/ChangingWord'
 import type { Item } from '../../components/lowpoly/items'
 import { Stage3D } from '../../components/lowpoly/Stage3D'
 import { StageFit } from '../../components/StageFit'
@@ -28,6 +29,12 @@ const ITEMS: Item[] = [
   { k: 'galaxy', type: 'Sc', x: 1080, y: 116, r: 78, pitch: 48, tilt: 18 },
   { k: 'satellite', x: 420, y: 642, r: 15, orbit: { a: 275, b: 70, lean: 62, seconds: 40, start: 0.95, depth: 200, color: '#ffb347' } },
 ]
+
+/** What the title's big word changes through. */
+const PLACES = {
+  en: ['Universe', 'Earth', 'Moon', 'Sun', 'Planets', 'Galaxies'].map((text) => ({ text })),
+  ta: [{ text: 'பிரபஞ்சத்தை' }, { text: 'பூமியை' }, { text: 'நிலாவை' }, { text: 'சூரியனை' }, { text: 'கோள்களை' }, { text: 'விண்மீன் திரள்களை', size: 0.66 }],
+}
 
 const Tasc = () => <span className="font-brand text-tasc">TASC</span>
 
@@ -59,17 +66,17 @@ export function WelcomeSlide() {
       {ta ? (
         <h1 className="font-display font-extrabold text-star">
           <span className="block text-2xl leading-tight lg:text-[2.1rem]"><Tasc /> உடன்</span>{' '}
-          <span className="block text-[min(2.9rem,10.4vw)] leading-[1.2] lg:text-[5.2rem]">பிரபஞ்சத்தை</span>{' '}
+          <ChangingWord words={PLACES.ta} className="text-[min(2.9rem,10.4vw)] leading-[1.2] lg:text-[5.2rem]" />{' '}
           <span className="block text-3xl leading-tight lg:text-[2.7rem]">ஆராய்வோம்</span>
         </h1>
       ) : (
         <h1 className="font-display font-extrabold text-star">
           <span className="block text-3xl leading-none tracking-[-0.02em] lg:text-[2.7rem]">Explore the</span>{' '}
-          <span className="-ml-[0.04em] block font-wide text-[min(4rem,14.5vw)] leading-[1] tracking-[-0.02em] lg:text-[6.6rem]">Universe</span>{' '}
+          <ChangingWord words={PLACES.en} className="-ml-[0.04em] font-wide text-[min(4rem,14.5vw)] leading-[1] tracking-[-0.02em] lg:text-[6.6rem]" />{' '}
           <span className="block text-3xl leading-tight tracking-[-0.02em] lg:text-[2.7rem]">with <Tasc /></span>
         </h1>
       )}
-      <p className="mt-3 max-w-[29rem] text-xl leading-snug text-pretty text-star">{t('Meteor showers, eclipses, Zero Shadow Day: get to know the sky events over Thanjavur.', 'விண்கல் மழை, கிரகணம், நிழலில்லா நாள்: தஞ்சை வானில் நிகழும் வானியல் நிகழ்வுகளை அறிவோம்.')}</p>
+      <p className="mt-3 max-w-[29rem] text-xl leading-snug whitespace-pre-line text-star">{t('Something is always happening above you.\nLook up!', 'வானில் எப்போதும் ஏதோ ஒன்று நிகழ்கிறது.\nமேலே பாருங்கள்!')}</p>
     </>
   )
   if (!wide)
