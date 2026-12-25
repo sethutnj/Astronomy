@@ -7,7 +7,9 @@ import { LanguageToggle } from '../components/LanguageToggle'
 import { LevelToggle } from '../components/LevelToggle'
 import type { Item } from '../components/lowpoly/items'
 import { Stage3D } from '../components/lowpoly/Stage3D'
+import { MoreMenu } from '../components/MoreMenu'
 import { TopicPicture } from '../components/TopicPicture'
+import { TempleNight } from '../components/TempleNight'
 import { TonightCard } from '../components/TonightCard'
 import { topicText, topics, type Topic } from '../data/topics'
 import { useLang } from '../hooks/useLang'
@@ -100,18 +102,6 @@ function EarthPicture() {
   )
 }
 
-const TAMIL_VIEW = [0, 0, 320, 130] as const
-const TAMIL_ITEMS: Item[] = [
-  { k: 'stars', z: -120, color: '#dfe5ff', pts: [[24, 40, 1.4], [58, 14, 1], [96, 52, 1.6], [128, 22, 1.1], [150, 60, 1], [176, 34, 1.5], [70, 74, 1], [292, 18, 1.2], [20, 80, 1.1]] },
-  // Orion, the Mirugasirisham of the Sangam poems
-  { k: 'stars', z: -110, color: '#8fd0ff', pts: [[212, 22, 2.6], [238, 26, 2.1], [221, 44, 1.9], [226, 42.5, 1.9], [231, 41, 1.9], [216, 64, 2.1], [240, 60, 2.6]] },
-  { k: 'ground', y: 126, horizon: 100, colors: ['#3a2f56', '#221c3c'] },
-  { k: 'palm', x: 272, y: 126, h: 74 },
-  { k: 'palm', x: 297, y: 122, h: 50, z: -20 },
-  { k: 'stone', x: 60, y: 124, h: 34, lit: false },
-  { k: 'stone', x: 84, y: 124, h: 28, lit: false },
-]
-
 /** The club's own topic gets a picture of its own instead of a place at the end of the list. */
 function TamilFeature() {
   const open = useOpen()
@@ -121,17 +111,15 @@ function TamilFeature() {
     <Link
       to={`/topic/${TAMIL.id}/1`}
       onClick={(e) => open(e, `/topic/${TAMIL.id}/1`, '[data-view]')}
-      className="group relative flex h-full min-h-[11.5rem] flex-col overflow-hidden rounded-2xl border border-tasc/40 bg-linear-to-b from-[#0b0d24] from-30% to-[#4a2f4c] transition-[border-color,scale] duration-150 ease-snappy hover:border-tasc active:scale-[0.99]"
+      className="group relative flex h-full min-h-[11.5rem] flex-col overflow-hidden rounded-2xl border border-tasc/40 bg-[#0b0d2a] transition-[border-color,scale] duration-150 ease-snappy hover:border-tasc active:scale-[0.99]"
     >
+      <TempleNight className="absolute inset-0 h-full w-full opacity-60 saturate-[0.7] transition-opacity duration-300 ease-snappy group-hover:opacity-80" label={t('The Big Temple of Thanjavur under a full Moon, with Orion in the sky', 'முழு நிலவின் கீழ் தஞ்சைப் பெரிய கோயில், வானில் மிருகசீரிடம்')} />
       <span className="relative z-10 px-4 py-3">
         <span className="flex items-center justify-between gap-3">
           <span className="font-display text-xl leading-tight font-extrabold text-star">{text.title}</span>
           <ChevronRight className="h-5 w-5 shrink-0 text-tasc transition-transform duration-150 ease-snappy group-hover:translate-x-1" />
         </span>
-        <span className="mt-1 block text-base leading-snug text-[#d3cfe4]">{text.tagline}</span>
-      </span>
-      <span className="absolute inset-x-0 bottom-0 block">
-        <Stage3D viewBox={TAMIL_VIEW} className="w-full" label={t('Palm trees and standing stones under Orion', 'மிருகசீரிட விண்மீன்களின் கீழ் பனைமரங்களும் நெடுங்கற்களும்')} items={TAMIL_ITEMS} />
+        <span className="mt-1 block text-base leading-snug text-[#e6e0f2]">{text.tagline}</span>
       </span>
     </Link>
   )
@@ -155,7 +143,7 @@ function TopicLink({ topic }: { topic: Topic }) {
         id={topic.id}
         className={`absolute top-1/2 -right-2 -translate-y-1/2 transition-[scale,rotate] duration-300 ease-snappy group-hover:scale-112 group-hover:-rotate-4 ${lang === 'ta' ? 'w-[4.3rem]' : 'w-[4.9rem]'}`}
       />
-      <span className={`relative font-display leading-tight font-bold text-star ${lang === 'ta' ? 'text-[0.8125rem]' : 'text-base'}`}>{text.title}</span>
+      <span className={`relative leading-tight font-bold text-star ${lang === 'ta' ? 'text-[0.8125rem]' : 'font-display text-base'}`}>{text.title}</span>
     </Link>
   )
 }
@@ -166,12 +154,6 @@ function TopBar() {
     <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
       <ClubBrand compact />
       <nav className="flex flex-wrap items-center gap-2 xl:gap-3" aria-label={t('Settings', 'அமைப்புகள்')}>
-        <Link
-          to="/glossary"
-          className="rounded-full px-4 py-1.5 text-sm text-star transition-colors duration-150 ease-snappy hover:bg-space-800 pointer-coarse:inline-flex pointer-coarse:min-h-[44px] pointer-coarse:items-center"
-        >
-          {t('Glossary', 'கலைச்சொல் அகராதி')}
-        </Link>
         <LevelToggle />
         <LanguageToggle />
       </nav>
@@ -194,7 +176,7 @@ function Intro() {
           to={START}
           className="inline-flex items-center gap-2 rounded-full bg-tasc py-3 pr-5 pl-7 text-lg font-semibold whitespace-nowrap text-space-950 transition-[scale,background-color] duration-150 ease-snappy hover:bg-[#ff8a3d] active:scale-[0.97]"
         >
-          {t('Start presentation', 'விளக்கக்காட்சியைத் தொடங்கு')}
+          {t('Start', 'தொடங்கு')}
           <ChevronRight className="h-5 w-5" />
         </Link>
       </div>
@@ -215,7 +197,11 @@ function Foot() {
   const { t } = useLang()
   return (
     <footer className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-dim">{t('Clicker ready: press Next or Enter to begin.', 'கிளிக்கர் தயார்: தொடங்க Next அல்லது Enter அழுத்துங்கள்.')}</p>
+      <nav className="group flex flex-wrap items-center gap-x-5 gap-y-1 text-sm" aria-label={t('Other pages', 'பிற பக்கங்கள்')}>
+        <Link to="/try" className="inline-flex items-center font-semibold text-star underline-offset-4 hover:underline pointer-coarse:min-h-[44px]">{t('Try it at home', 'வீட்டில் செய்து பாருங்கள்')}</Link>
+        <MoreMenu />
+        <span className="text-dim sm:whitespace-nowrap sm:group-has-aria-expanded:hidden">{t('© TASC. All rights reserved.', '© TASC. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.')}</span>
+      </nav>
       <DevelopedBy />
     </footer>
   )
@@ -233,7 +219,7 @@ export default function Home() {
       <div className="flex h-full min-h-[34rem] flex-col">
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden border-b border-space-700 px-8 pt-4">
           <Rising className="absolute right-0 bottom-0 aspect-[2/1] h-full max-h-[34.5vw]"><EarthPicture /></Rising>
-          <TonightCard className="absolute right-8 bottom-4 z-10" />
+          <div className="absolute right-8 bottom-4 z-10"><TonightCard /></div>
           <TopBar />
           <div className="flex min-h-0 max-w-[33rem] flex-1 items-center pb-3"><Intro /></div>
         </div>
@@ -253,7 +239,7 @@ export default function Home() {
       <TopBar />
       <div className="mt-8"><Intro /></div>
       <Rising className="-mx-5 mt-4 overflow-hidden border-b border-space-700"><EarthPicture /></Rising>
-      <TonightCard className="mt-5 w-fit" />
+      <div className="mt-5 flex"><TonightCard /></div>
       <section className="mt-5" aria-labelledby="outline-title">
         {outline}
         <ol className="grid gap-2.5 min-[480px]:grid-cols-2">

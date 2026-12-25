@@ -88,7 +88,7 @@ export function StonesSlide() {
             </div>
           </Panel>
           <Panel>
-            <p>{t('Real stones like these stand at Byse and Nilaskal in Karnataka. We drew ours for Thanjavur: no solstice stones have been confirmed in Tamil Nadu in the studies we found.', 'இத்தகைய உண்மையான கற்கள் கர்நாடகத்தின் பைசே, நிலஸ்கல் ஆகிய இடங்களில் உள்ளன. இங்கே வரைந்திருப்பது தஞ்சாவூருக்கான மாதிரி: நாங்கள் பார்த்த ஆய்வுகளில் தமிழ்நாட்டில் இப்படிப்பட்ட கற்கள் உறுதி செய்யப்படவில்லை.')}</p>
+            <p>{t('Real stones like these stand at Byse and Nilaskal in Karnataka. In 2023 a study team reported a similar layout near Kalaiyarkovil, Sivaganga district; it still needs a full archaeological study. The stones drawn here are a model for Thanjavur.', 'இத்தகைய உண்மையான கற்கள் கர்நாடகத்தின் பைசே, நிலஸ்கல் ஆகிய இடங்களில் உள்ளன. சிவகங்கை மாவட்டம், காளையார்கோவில் அருகே இதுபோன்ற அமைப்பு இருப்பதாக 2023-இல் ஓர் ஆய்வுக் குழு தெரிவித்தது; முறையான தொல்லியல் ஆய்வு இன்னும் தேவை. இங்கே வரைந்திருப்பது தஞ்சாவூருக்கான மாதிரி.')}</p>
           </Panel>
           <BasicOnly>
             <Panel><p className="text-dim">{t('Try it at home: from one fixed spot, note where the Sun rises on the first day of each month. Never look straight at the Sun.', 'வீட்டில் முயலுங்கள்: ஒரே இடத்தில் நின்று, ஒவ்வொரு மாதமும் முதல் நாள் சூரியன் எங்கே உதிக்கிறது என்று குறியுங்கள். சூரியனை நேரடியாகப் பார்க்காதீர்கள்.')}</p></Panel>

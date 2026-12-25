@@ -9,14 +9,15 @@ import { earthMoonSunSlides } from '../topics/earth-moon-sun'
 import { explorationSlides } from '../topics/exploration'
 import { galaxiesSlides } from '../topics/galaxies'
 import { ControlsSlide } from '../topics/intro/ControlsGuide'
-import { HowBigSlide } from '../topics/intro/HowBig'
 import { WelcomeSlide } from '../topics/intro/Welcome'
 import { lightSlides } from '../topics/light'
 import { nightSkySlides } from '../topics/night-sky'
 import { orbitsSlides } from '../topics/orbits'
 import { scaleSlides } from '../topics/scale'
 import { solarSystemSlides } from '../topics/solar-system'
+import { solsticeSlides } from '../topics/solstice'
 import { starsSlides } from '../topics/stars'
+import { takkolamSlides } from '../topics/takkolam'
 import { tamilSlides } from '../topics/tamil'
 
 export type Slide = { id: string; title: string; Component: ComponentType }
@@ -44,15 +45,14 @@ const baseTopics: Topic[] = [
     id: 'intro',
     number: 0,
     title: 'Welcome',
-    tagline: 'How to use this presentation, and a first sense of scale.',
+    tagline: 'Meet TASC, and see how to use this presentation.',
     titleTa: 'வரவேற்பு',
-    taglineTa: 'இந்த விளக்கக்காட்சியை எப்படிப் பயன்படுத்துவது, விண்வெளியின் அளவு பற்றிய முதல் அறிமுகம்.',
+    taglineTa: 'TASC அறிமுகம், இந்த விளக்கக்காட்சியை எப்படிப் பயன்படுத்துவது.',
     accent: '#ffb347',
     phase: 1,
     demos: [],
     slides: [
-      { id: 'welcome', title: 'Exploring the Universe', Component: WelcomeSlide },
-      { id: 'how-big', title: 'Space is really big', Component: HowBigSlide },
+      { id: 'welcome', title: 'Explore the Universe with TASC', Component: WelcomeSlide },
       { id: 'controls', title: 'Presenter controls', Component: ControlsSlide },
     ],
   },
@@ -206,7 +206,7 @@ const baseTopics: Topic[] = [
 function withQuiz(t: Topic): Topic {
   const questions = quizzes[t.id]
   if (!questions || !t.slides) return t
-  const QuizSlide = () => createElement(Quiz, { title: t.title, titleTa: t.titleTa, questions, questionsTa: quizzesTa[t.id as keyof typeof quizzesTa], accent: t.accent })
+  const QuizSlide = () => createElement(Quiz, { topicId: t.id, title: t.title, titleTa: t.titleTa, questions, questionsTa: quizzesTa[t.id as keyof typeof quizzesTa], accent: t.accent })
   return { ...t, slides: [...t.slides, { id: 'quiz', title: 'Quick quiz', Component: QuizSlide }] }
 }
 
@@ -226,6 +226,35 @@ export const closing: Topic = {
   slides: [{ id: 'thank-you', title: 'Thank you', Component: ClosingSlide }],
 }
 
+/** The stories on the Stone and Sky page (/concept), each told as stone, sky and evidence: short sets of slides of their own, outside the course and its slide order. */
+export const concepts: Topic[] = [
+  {
+    id: 'solstice-sunrise',
+    number: topics.length + 1,
+    title: 'The Sun’s last day south',
+    tagline: 'Do three stones near Kalaiyarkovil mark the sunrise?',
+    titleTa: 'சூரியனின் தெற்கு எல்லை',
+    taglineTa: 'காளையார்கோவில் அருகே உள்ள மூன்று கற்கள் சூரிய உதயத்தைக் குறிக்கின்றனவா?',
+    accent: '#ffb347',
+    phase: 6,
+    demos: [],
+    slides: solsticeSlides,
+  },
+  {
+    id: 'takkolam-eclipse',
+    number: topics.length + 2,
+    title: 'An eclipse carved in stone',
+    tagline: 'What did the eclipse in the Takkolam inscription look like?',
+    titleTa: 'கல்வெட்டில் ஒரு சூரிய கிரகணம்',
+    taglineTa: 'தக்கோலம் கல்வெட்டு சொல்லும் சூரிய மறைப்பு எப்படி இருந்தது?',
+    accent: '#ff8a3d',
+    phase: 6,
+    demos: [],
+    slides: takkolamSlides,
+  },
+]
+export const isConcept = (topicId: string) => concepts.some((c) => c.id === topicId)
+
 export const slideCount = (topic: Topic) => topic.slides?.length ?? 1
 
 /** The topic's title and tagline in the chosen language. */
@@ -237,6 +266,17 @@ export const deck = [...topics, closing].flatMap((t) =>
   Array.from({ length: slideCount(t) }, (_, index) => ({ topicId: t.id, index })),
 )
 
-export const findTopic = (id: string) => [...topics, closing].find((t) => t.id === id)
+/** The slides that Back and Next step through from a given topic. */
+const conceptDecks = new Map(concepts.map((c) => [c.id, Array.from({ length: slideCount(c) }, (_, index) => ({ topicId: c.id, index }))]))
+export const deckOf = (topicId: string) => conceptDecks.get(topicId) ?? deck
+
+/** Address of the slide `delta` places along from this one, if there is one. */
+export function pathFrom(topicId: string, index: number, delta: 1 | -1): string | undefined {
+  const stops = deckOf(topicId)
+  const target = stops[stops.findIndex((d) => d.topicId === topicId && d.index === index) + delta]
+  return target && `/topic/${target.topicId}/${target.index + 1}`
+}
+
+export const findTopic = (id: string) => [...topics, closing, ...concepts].find((t) => t.id === id)
 
 export const pad = (n: number) => String(n).padStart(2, '0')

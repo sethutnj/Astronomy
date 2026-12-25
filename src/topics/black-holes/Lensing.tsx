@@ -1,3 +1,4 @@
+import { useLang } from '../../hooks/useLang'
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Segmented, Slider } from '../../components/Controls'
 import { DemoSlide, Panel } from '../../components/DemoSlide'
@@ -39,6 +40,7 @@ function makeSource(): ImageData {
 }
 
 export function LensingSlide() {
+  const { lang, t } = useLang()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const source = useRef<ImageData | null>(null)
   const [lens, setLens] = useState({ x: W / 2 + 24, y: H / 2 - 12 }) // just off the middle galaxy, so an arc shows at once
@@ -93,8 +95,8 @@ export function LensingSlide() {
     <DemoSlide
       fact="lensing"
       kicker="Black Holes & Exoplanets · 2"
-      title="Gravity bends light"
-      lead="Einstein predicted that mass bends space, so light passing a heavy object curves, like a lens. Move your pointer (or finger) over the picture to slide an invisible mass in front of distant galaxies."
+      title={t('Gravity bends light', 'ஈர்ப்பு ஒளியை வளைக்கிறது')}
+      lead={t('Einstein predicted that mass bends space, so light passing a heavy object curves, like a lens. Move your pointer (or finger) over the picture to slide an invisible mass in front of distant galaxies.', 'நிறை விண்வெளியை வளைக்கும் என்று ஐன்ஸ்டீன் கணித்தார்; எனவே கனமான பொருளைக் கடக்கும் ஒளி, வில்லையில் போல வளைகிறது. படத்தின் மேல் சுட்டியை (அல்லது விரலை) நகர்த்தி, தொலைதூரத் திரள்களின் முன் ஒரு கண்ணுக்குத் தெரியாத நிறையை நகர்த்துங்கள்.')}
       visual={
         <div
           data-view={ready ? '3d' : 'flat'}
@@ -102,7 +104,7 @@ export function LensingSlide() {
           onPointerDown={move}
           className="relative aspect-[19/10] w-full cursor-crosshair touch-none overflow-hidden rounded-2xl border border-space-700"
           role="img"
-          aria-label="Background galaxies distorted by a gravitational lens. Move the pointer to move the lens."
+          aria-label={t('Background galaxies distorted by a gravitational lens. Move the pointer to move the lens.', 'ஈர்ப்பு வில்லையால் உருமாறிய பின்னணித் திரள்கள். வில்லையை நகர்த்த சுட்டியை நகர்த்துங்கள்.')}
         >
           <canvas ref={canvasRef} width={W} height={H} className="absolute inset-0 h-full w-full" />
           <div className="pointer-events-none absolute inset-0 [&_canvas]:!h-full [&_canvas]:!w-full">
@@ -122,23 +124,23 @@ export function LensingSlide() {
       panel={
         <>
           <Panel className="space-y-4">
-            <Segmented label="Gravity of the lens" value={on} onChange={setOn} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off (true view)' }]} />
-            <Slider label="Mass of the lens" value={einstein} min={5} max={90} onChange={setEinstein} display={einstein < 30 ? 'Small' : einstein < 60 ? 'Large' : 'Huge (galaxy cluster)'} accent="#fbbf24" />
-            <button type="button" onClick={() => setLens({ x: W / 2, y: H / 2 })} className="w-full rounded-lg border border-space-600 py-1.5 text-sm text-dim hover:text-star">Line up perfectly → Einstein ring</button>
+            <Segmented label={t('Gravity of the lens', 'வில்லையின் ஈர்ப்பு')} value={on} onChange={setOn} options={[{ value: 'on', label: t('On', 'காட்டு') }, { value: 'off', label: t('Off (true view)', 'மறை (உண்மைக் காட்சி)') }]} />
+            <Slider label={t('Mass of the lens', 'வில்லையின் நிறை')} value={einstein} min={5} max={90} onChange={setEinstein} display={einstein < 30 ? t('Small', 'சிறியது') : einstein < 60 ? t('Large', 'பெரியது') : t('Huge (galaxy cluster)', 'மிகப்பெரியது (திரள் கொத்து)')} accent="#fbbf24" />
+            <button type="button" onClick={() => setLens({ x: W / 2, y: H / 2 })} className="w-full rounded-lg border border-space-600 py-1.5 text-sm text-dim hover:text-star">{t('Line up perfectly → Einstein ring', 'நேர்க்கோட்டில் வை → ஐன்ஸ்டீன் வளையம்')}</button>
           </Panel>
           <BasicOnly>
             <p className="text-dim">
-              Galaxies behind the lens are stretched into arcs, and some appear twice. When everything lines up exactly, the light makes a complete ring.
+              {t('Galaxies behind the lens are stretched into arcs, and some appear twice. When everything lines up exactly, the light makes a complete ring.', 'வில்லைக்குப் பின்னுள்ள திரள்கள் வில்களாக நீள்கின்றன; சில இருமுறை தெரியும். எல்லாம் சரியாக நேர்க்கோட்டில் வந்தால் ஒளி முழு வளையமாகும்.')}
             </p>
           </BasicOnly>
           <Panel>
             <p className="text-dim">
-              Astronomers use lensing to weigh galaxy clusters, map invisible <Term id="dark-matter">dark matter</Term>, and as natural telescopes that magnify the most distant galaxies.
+              {lang === 'ta' ? <>வானியலாளர்கள் இந்த விளைவால் திரள் கொத்துகளின் நிறையை அளக்கிறார்கள், <Term id="dark-matter">இருண்ட பொருள்</Term> எங்குள்ளது என்று அறிகிறார்கள், மிகத் தொலைவான திரள்களைப் பெரிதாக்கும் இயற்கைத் தொலைநோக்கியாகவும் பயன்படுத்துகிறார்கள்.</> : <>Astronomers use lensing to weigh galaxy clusters, map invisible <Term id="dark-matter">dark matter</Term>, and as natural telescopes that magnify the most distant galaxies.</>}
             </p>
           </Panel>
-          <Advanced title="The lens equation">
-            <p>For a point mass: β = θ − θ<sub>E</sub>² / θ, where β is the true position, θ the seen position, and θ<sub>E</sub> = √(4GM/c² · D<sub>LS</sub>/(D<sub>L</sub>D<sub>S</sub>)) the Einstein radius.</p>
-            <p className="mt-2">Light passing the Sun's edge bends by 1.75″. Measured in the 1919 eclipse, it made Einstein famous.</p>
+          <Advanced title={t('The lens equation', 'வில்லைச் சமன்பாடு')}>
+            <p>{lang === 'ta' ? <>புள்ளி நிறைக்கு: β = θ − θ<sub>E</sub>² / θ. இங்கே β உண்மையான இடம், θ தெரியும் இடம், θ<sub>E</sub> = √(4GM/c² · D<sub>LS</sub>/(D<sub>L</sub>D<sub>S</sub>)) ஐன்ஸ்டீன் ஆரம்.</> : <>For a point mass: β = θ − θ<sub>E</sub>² / θ, where β is the true position, θ the seen position, and θ<sub>E</sub> = √(4GM/c² · D<sub>LS</sub>/(D<sub>L</sub>D<sub>S</sub>)) the Einstein radius.</>}</p>
+            <p className="mt-2">{t("Light passing the Sun's edge bends by 1.75″. Measured in the 1919 eclipse, it made Einstein famous.", 'சூரிய விளிம்பைக் கடக்கும் ஒளி 1.75″ வளைகிறது. 1919 கிரகணத்தில் இதை அளந்தபோது ஐன்ஸ்டீன் உலகப் புகழ் பெற்றார்.')}</p>
           </Advanced>
         </>
       }

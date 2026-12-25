@@ -1,7 +1,18 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/**
+ * Content security policy: the browser runs and loads only this site's own files. Set in the page because GitHub
+ * Pages cannot send headers, and only in the built site, since the development server needs inline scripts.
+ */
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'"
+const securityPolicy: Plugin = {
+  name: 'security-policy',
+  apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
+}
 
 export default defineConfig({
   // Relative addresses, so the site works at any address, including name.github.io/astronomy/
@@ -9,6 +20,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    securityPolicy,
     // Installable app that works offline: every file is cached on first visit.
     VitePWA({
       registerType: 'autoUpdate',
@@ -37,5 +49,5 @@ export default defineConfig({
     }),
   ],
   // The 3D Solar System (three.js) is its own lazy-loaded chunk of ~1 MB.
-  build: { chunkSizeWarningLimit: 1100 },
+  build: { sourcemap: false, chunkSizeWarningLimit: 1100 },
 })

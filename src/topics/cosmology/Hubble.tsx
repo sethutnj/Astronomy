@@ -1,3 +1,4 @@
+import { useLang } from '../../hooks/useLang'
 import { useState } from 'react'
 import { PlayButton } from '../../components/Controls'
 import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
@@ -34,6 +35,7 @@ function redshiftColor(hue: number, stretch: number) {
 }
 
 export function HubbleSlide() {
+  const { lang, t } = useLang()
   const [home, setHome] = useState(7)
   const [a, setA] = useState(1)
   const [playing, setPlaying] = useState(false)
@@ -56,11 +58,11 @@ export function HubbleSlide() {
   return (
     <DemoSlide
       kicker="Cosmology · 2"
-      title="The expanding Universe"
-      lead={<>In 1929 Edwin Hubble found that distant galaxies are all moving away from us, and the farther they are, the faster they go. Their light is stretched to red: a <Term id="redshift">redshift</Term>. Pick any galaxy as "home" and press play.</>}
+      title={t('The expanding Universe', 'விரிவடையும் பிரபஞ்சம்')}
+      lead={<>{lang === 'ta' ? <>தொலைதூரத் திரள்கள் அனைத்தும் நம்மை விட்டு விலகுவதையும், தொலைவு கூடக் கூட வேகம் கூடுவதையும் 1929-இல் எட்வின் ஹபிள் கண்டறிந்தார். அவற்றின் ஒளி சிவப்பை நோக்கி நீள்கிறது: <Term id="redshift">செம்பெயர்ச்சி</Term>. ஏதேனும் ஒரு திரளை “வீடு” ஆக்கி இயக்குங்கள்.</> : <>In 1929 Edwin Hubble found that distant galaxies are all moving away from us, and the farther they are, the faster they go. Their light is stretched to red: a <Term id="redshift">redshift</Term>. Pick any galaxy as "home" and press play.</>}</>}
       visual={
         <div className="rounded-2xl border border-space-700 bg-[#03040b] p-3">
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full touch-none" role="img" aria-label="Galaxies moving apart as space expands">
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full touch-none" role="img" aria-label={t('Galaxies moving apart as space expands', 'விண்வெளி விரிவதால் விலகும் திரள்கள்')}>
             {GALAXIES.map((g, i) => {
               const p = pos[i]
               if (p.x < -20 || p.x > W + 20 || p.y < -20 || p.y > H + 20) return null
@@ -76,50 +78,50 @@ export function HubbleSlide() {
                   {isHome && (
                     <>
                       <circle cx={p.x} cy={p.y} r={16} fill="none" stroke="#fbbf24" strokeWidth={2} />
-                      <text x={p.x} y={p.y - 22} fill="#fbbf24" fontSize={19} fontWeight={600} textAnchor="middle">home</text>
+                      <text x={p.x} y={p.y - 22} fill="#fbbf24" fontSize={19} fontWeight={600} textAnchor="middle">{t('home', 'வீடு')}</text>
                     </>
                   )}
                 </g>
               )
             })}
           </svg>
-          <p className="mt-2 text-center text-sm text-dim">Click any galaxy to live there. From every galaxy, all the others rush away: there is no centre.</p>
+          <p className="mt-2 text-center text-sm text-dim">{t('Click any galaxy to live there. From every galaxy, all the others rush away: there is no centre.', 'எந்தத் திரளையும் கிளிக் செய்து அங்கே வாழுங்கள். எங்கிருந்து பார்த்தாலும் மற்றவை விலகுகின்றன: மையம் என்று ஒன்றில்லை.')}</p>
         </div>
       }
       panel={
         <>
           <Panel className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <Stat label="Space stretched by" value={`${Math.round((a - 1) * 100)}%`} />
+              <Stat label={t('Space stretched by', 'விண்வெளி விரிந்தது')} value={`${Math.round((a - 1) * 100)}%`} />
               <div className="flex gap-2">
                 <PlayButton playing={playing} onToggle={() => { if (a >= A_MAX) setA(1); setPlaying((p) => !p) }} />
-                <button type="button" onClick={() => { setA(1); setPlaying(false) }} className="rounded-full border border-space-600 px-3 py-1.5 text-sm text-dim hover:text-star">Reset</button>
+                <button type="button" onClick={() => { setA(1); setPlaying(false) }} className="rounded-full border border-space-600 px-3 py-1.5 text-sm text-dim hover:text-star">{t('Reset', 'மீட்டமை')}</button>
               </div>
             </div>
             <div>
-              <div className="mb-1 text-sm font-medium text-dim">Speed vs distance (from home)</div>
-              <svg viewBox="0 0 300 198" className="w-full" role="img" aria-label="Hubble plot: speed grows in proportion to distance">
+              <div className="mb-1 text-sm font-medium text-dim">{t('Speed vs distance (from home)', 'வேகமும் தொலைவும் (வீட்டிலிருந்து)')}</div>
+              <svg viewBox="0 0 300 198" className="w-full" role="img" aria-label={t('Hubble plot: speed grows in proportion to distance', 'ஹபிள் வரைபடம்: தொலைவுக்கேற்ப வேகம் கூடுகிறது')}>
                 <line x1={40} y1={160} x2={290} y2={160} stroke="var(--color-space-600)" />
                 <line x1={40} y1={10} x2={40} y2={160} stroke="var(--color-space-600)" />
                 <line x1={40} y1={160} x2={290} y2={10} stroke="#fbbf24" strokeOpacity={0.35} strokeDasharray="4 4" />
                 {data.map((p) => (
                   <circle key={p.i} cx={40 + (p.d / maxD) * 250} cy={160 - (p.v / maxV) * 150} r={4} fill="#f87171" />
                 ))}
-                <text x={165} y={194} fill="var(--color-dim)" fontSize={15} textAnchor="middle">distance (million light-years)</text>
-                <text x={16} y={85} fill="var(--color-dim)" fontSize={15} textAnchor="middle" transform="rotate(-90 16 85)">speed away</text>
+                <text x={165} y={194} fill="var(--color-dim)" fontSize={15} textAnchor="middle">{t('distance (million light-years)', 'தொலைவு (கோடி ஒளியாண்டு)')}</text>
+                <text x={16} y={85} fill="var(--color-dim)" fontSize={15} textAnchor="middle" transform="rotate(-90 16 85)">{t('speed away', 'விலகும் வேகம்')}</text>
                 <text x={40} y={176} fill="var(--color-dim)" fontSize={15} textAnchor="middle">0</text>
-                <text x={290} y={176} fill="var(--color-dim)" fontSize={15} textAnchor="end">{maxD}</text>
+                <text x={290} y={176} fill="var(--color-dim)" fontSize={15} textAnchor="end">{t(`${maxD}`, `${maxD / 10}`)}</text>
               </svg>
             </div>
           </Panel>
-          <Callout color="#f87171">Twice as far away → twice as fast</Callout>
+          <Callout color="#f87171">{t('Twice as far away → twice as fast', '2 மடங்கு தொலைவு → 2 மடங்கு வேகம்')}</Callout>
           <BasicOnly>
             <Panel>
-              <p className="text-dim">Think of raisins in a rising loaf of bread. As the dough swells, every raisin sees every other raisin moving away, and the far ones move away fastest. The galaxies are not flying through space: space itself is stretching.</p>
+              <p className="text-dim">{t('Think of raisins in a rising loaf of bread. As the dough swells, every raisin sees every other raisin moving away, and the far ones move away fastest. The galaxies are not flying through space: space itself is stretching.', 'உப்பும் ரொட்டி மாவில் உள்ள உலர் திராட்சைகளை நினையுங்கள். மாவு உப்பும்போது ஒவ்வொரு திராட்சைக்கும் மற்றவை விலகுவது தெரியும்; தொலைவில் உள்ளவை அதிக வேகத்தில் விலகும். திரள்கள் விண்வெளியில் பறக்கவில்லை: விண்வெளியே விரிகிறது.')}</p>
             </Panel>
           </BasicOnly>
-          <Advanced title="Hubble's law">
-            <p><span className="font-mono text-star">v = H₀ × d</span>, with H₀ ≈ 70 km/s per megaparsec (1 Mpc ≈ 3.26 million light-years). Running the expansion backwards, 1/H₀ ≈ 14 billion years: a first estimate of the age of the Universe. Measurements of H₀ disagree slightly (≈ 67 vs ≈ 73): the "Hubble tension" is an open puzzle.</p>
+          <Advanced title={t("Hubble's law", 'ஹபிள் விதி')}>
+            <p>{lang === 'ta' ? <><span className="font-mono text-star">v = H₀ × d</span>; H₀ ≈ 70 கி.மீ/வி, ஒவ்வொரு மெகாபார்செக்குக்கும் (1 Mpc ≈ 32.6 லட்சம் ஒளியாண்டு). விரிவாக்கத்தைப் பின்னோக்கி ஓட்டினால் 1/H₀ ≈ 1,400 கோடி ஆண்டுகள்: பிரபஞ்ச வயதின் முதல் மதிப்பீடு. H₀ அளவீடுகள் சற்றே மாறுபடுகின்றன (≈ 67, ≈ 73): இது இன்னும் விடை தெரியாத புதிர்.</> : <><span className="font-mono text-star">v = H₀ × d</span>, with H₀ ≈ 70 km/s per megaparsec (1 Mpc ≈ 3.26 million light-years). Running the expansion backwards, 1/H₀ ≈ 14 billion years: a first estimate of the age of the Universe. Measurements of H₀ disagree slightly (≈ 67 vs ≈ 73): the "Hubble tension" is an open puzzle.</>}</p>
           </Advanced>
         </>
       }

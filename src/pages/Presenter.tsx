@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
-import { CLUB_NAME, DevelopedBy } from '../components/Brand'
+import { CLUB_NAME, ClubBrand, DevelopedBy } from '../components/Brand'
 import { ComingSoon } from '../components/ComingSoon'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { FitToScreen } from '../components/FitToScreen'
@@ -12,13 +12,14 @@ import { ShortcutsDialog } from '../components/ShortcutsDialog'
 import { RoomToggle } from '../components/RoomToggle'
 import { TopicPicture } from '../components/TopicPicture'
 import { SlideKeysContext, type SlideKeys } from '../context/slide-keys'
-import { closing, deck, findTopic, pad, slideCount, topicText } from '../data/topics'
+import { closing, deckOf, findTopic, isConcept, pathFrom, slideCount, topicText } from '../data/topics'
 import { useBrightRoom } from '../hooks/useBrightRoom'
 import { useFullscreen } from '../hooks/useFullscreen'
 import { useLang } from '../hooks/useLang'
 import { useLevel } from '../hooks/useLevel'
 import { EASE_OUT } from '../lib/motion'
-import { NightScene } from '../topics/closing/NightScene'
+import { openNotesChannel, openNotesWindow } from '../lib/notesChannel'
+import { MoonScene } from '../topics/closing/MoonScene'
 
 /** Keys typed into form controls (e.g. arrow keys on a slider) must not change slides. */
 function isEditable(target: EventTarget | null) {
@@ -80,6 +81,7 @@ export default function Presenter() {
   const topic = findTopic(topicId)
   const total = topic ? slideCount(topic) : 1
   const index = Math.min(Math.max(Number.parseInt(slide, 10) || 1, 1), total) - 1
+  const deck = deckOf(topicId)
   const pos = deck.findIndex((d) => d.topicId === topicId && d.index === index)
   const prevStop = deck[pos - 1]
   const nextStop = deck[pos + 1]
@@ -87,12 +89,12 @@ export default function Presenter() {
 
   const go = useCallback(
     (delta: 1 | -1) => {
-      const target = deck[pos + delta]
-      if (!target) return
+      const to = pathFrom(topicId, index, delta)
+      if (!to) return
       setDir(delta)
-      navigate(`/topic/${target.topicId}/${target.index + 1}`)
+      navigate(to)
     },
-    [pos, navigate],
+    [topicId, index, navigate],
   )
 
   useEffect(() => {
@@ -135,6 +137,10 @@ export default function Presenter() {
         case 'C':
           toggleRoom()
           break
+        case 'n':
+        case 'N':
+          openNotesWindow(topicId, index + 1)
+          break
         case '?':
           setShowHelp(true)
           break
@@ -152,18 +158,36 @@ export default function Presenter() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, fullscreen, toggleLevel, toggleRoom, navigate, showHelp])
+  }, [go, fullscreen, toggleLevel, toggleRoom, navigate, showHelp, topicId, index])
+
+  // Tells the notes window where the slides are, and takes clicker keys pressed there
+  useEffect(() => {
+    const channel = openNotesChannel((m) => {
+      if ('hello' in m) channel.send({ at: `${topicId}/${index + 1}` })
+      else if ('key' in m) window.dispatchEvent(new KeyboardEvent('keydown', { key: m.key, cancelable: true }))
+    })
+    channel.send({ at: `${topicId}/${index + 1}` })
+    const bye = () => channel.send({ bye: true })
+    window.addEventListener('pagehide', bye)
+    return () => {
+      window.removeEventListener('pagehide', bye)
+      bye()
+      channel.close()
+    }
+  }, [topicId, index])
 
   if (!topic) return <Navigate to="/" replace />
   if (String(index + 1) !== slide) return <Navigate to={`/topic/${topic.id}/${index + 1}`} replace />
 
   const current = topic.slides?.[index]
   const SlideComponent = current?.Component
+  const story = isConcept(topicId)
+  const inCourse = topic !== closing && !story
   const overall = (pos + 1) / deck.length
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      {topic === closing && <NightScene />}
+      {topic === closing && <MoonScene />}
       {/* Whole-presentation progress */}
       <div className="h-1 w-full bg-space-800" aria-hidden="true">
         <motion.div
@@ -177,41 +201,44 @@ export default function Presenter() {
 
       {/* Chrome fades away in fullscreen while the pointer is still, and returns as soon as it moves. */}
       <header className={`flex shrink-0 items-center gap-3 px-3 py-2.5 transition-opacity ease-snappy sm:gap-4 sm:px-6 ${chromeClass}`}>
+        {/* The last slide carries the club's full name, as the home page does */}
+        {topic === closing ? <div className="min-w-0 flex-1 sm:pt-2 lg:pl-10"><ClubBrand compact /></div> : (<>
         <Link to="/" className="grid shrink-0 place-items-center rounded-lg pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]" title={CLUB_NAME} aria-label={`${CLUB_NAME}: ${t('all topics', 'அனைத்துத் தலைப்புகள்')}`}>
           <img src={`${import.meta.env.BASE_URL}tasc-logo.png`} alt="" width={48} height={42} className="h-8 w-auto" />
         </Link>
 
         <nav aria-label={t('Where you are', 'நீங்கள் இருக்கும் இடம்')} className="flex min-w-0 flex-1 items-center gap-2 text-sm">
           <Link
-            to="/"
-            title={`${t('All topics', 'அனைத்துத் தலைப்புகள்')} (H)`}
-            className="hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-dim transition-colors duration-150 ease-snappy hover:bg-space-800 hover:text-star sm:flex"
+            to={story ? '/concept' : '/'}
+            title={story ? t('All stories', 'அனைத்துக் கதைகள்') : `${t('All topics', 'அனைத்துத் தலைப்புகள்')} (H)`}
+            className={`shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-dim transition-colors duration-150 ease-snappy hover:bg-space-800 hover:text-star ${story ? 'flex pointer-coarse:min-h-[44px]' : 'hidden sm:flex'}`}
           >
             <Grid className="h-4 w-4" />
-            {t('Topics', 'தலைப்புகள்')}
+            {story ? t('Stone and Sky', 'கல்லும் வானமும்') : t('Topics', 'தலைப்புகள்')}
           </Link>
           <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-dim/60 sm:block" />
           <span className="flex min-w-0 items-center gap-2.5">
-            {topic !== closing && <TopicPicture id={topic.id} className="-my-1 w-9 shrink-0" />}
-            {topic !== closing && <span className="hidden shrink-0 font-semibold text-dim tabular-nums sm:inline">{pad(topic.number)}</span>}
+            {inCourse && <TopicPicture id={topic.id} className="-my-1 w-9 shrink-0" />}
             <span className="truncate font-display text-base font-bold text-star">{topicText(topic, lang).title}</span>
           </span>
         </nav>
+        </>)}
 
         {/* One toolbar for every setting, instead of a row of separate pills. */}
         <div className="flex shrink-0 items-center gap-1.5">
-          <span className="hidden sm:contents">
+          {/* A Stone and Sky story and the thank-you slide read the same at both levels */}
+          {inCourse && <span className="hidden sm:contents">
             <LevelToggle />
-          </span>
+          </span>}
           {/* Phones have no room for both level buttons: one button shows the level and switches it. */}
-          <button
+          {inCourse && <button
             type="button"
             onClick={toggleLevel}
             className="min-h-[38px] rounded-full bg-space-800/90 px-3 text-xs font-semibold text-star sm:hidden"
             aria-label={`${t('Explanation level', 'விளக்க நிலை')}: ${level === 'advanced' ? t('Advanced', 'மேம்பட்ட') : t('Basic', 'அடிப்படை')}. ${t('Tap to switch', 'மாற்றத் தட்டவும்')}`}
           >
             {level === 'advanced' ? t('Advanced', 'மேம்பட்ட') : t('Basic', 'அடிப்படை')}
-          </button>
+          </button>}
           <LanguageToggle />
           {topic !== closing && <RoomToggle bright={room.bright} onToggle={room.toggle} className="hidden lg:block" />}
           <button
@@ -260,7 +287,7 @@ export default function Presenter() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
             className="h-full w-full"
-            aria-label={current?.title ?? topicText(topic, lang).title}
+            aria-label={current ? t(current.title, `${topicText(topic, lang).title} ${index + 1}`) : topicText(topic, lang).title}
           >
             <FitToScreen>
               <div className="content-glass px-4 py-4 sm:px-6 sm:py-5">
@@ -275,8 +302,8 @@ export default function Presenter() {
           </motion.section>
       </main>
 
-      {/* The thank-you slide ends the deck: no footer, just room for the family on the ground below. */}
-      {topic === closing ? <div className="h-[11.5rem] shrink-0 lg:h-[26vh]" /> : (
+      {/* The thank-you slide ends the deck: no footer, just room for the Moon below. */}
+      {topic === closing ? <div className="h-[12.5rem] shrink-0 lg:h-[5vh]" /> : (
       <footer className={`grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 pt-1 pb-3 transition-opacity ease-snappy sm:gap-6 sm:px-6 ${chromeClass}`}>
         <button
           type="button"

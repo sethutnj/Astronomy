@@ -5,6 +5,7 @@ import { BlackHoleBody } from './BlackHole'
 import { galaxyPitch, galaxyShape } from './galaxy'
 import * as geo from './geometry'
 import { moonGeometry } from './moon'
+import { Moonland } from './Moonbase'
 import { gasShape, type GasKind } from './nebula'
 import { planetGeometry, POSE } from './planets'
 import { sunGeometry } from './sun'
@@ -594,6 +595,11 @@ function Satellite({ x, y, r, orbit }: Extract<Item, { k: 'satellite' }>) {
   )
 }
 
+function Moon({ viewBox, ...land }: Extract<Item, { k: 'moonland' }> & { viewBox: ViewBox }) {
+  const eye = useContext(Eye)
+  return <Moonland {...land} viewBox={viewBox} eye={eye} distance={EYE} />
+}
+
 function Mini({ r }: Extract<Item, { k: 'mini' }>) {
   const earth = useRef<Group>(null)
   const moon = useRef<Group>(null)
@@ -645,6 +651,7 @@ function Draw({ item, viewBox }: { item: Item; viewBox: ViewBox }) {
     case 'flame': return <Flame {...item} />
     case 'person': return <Person {...item} />
     case 'taj': return <Taj {...item} />
+    case 'moonland': return <Moon {...item} viewBox={viewBox} />
     case 'station': return <Station {...item} />
     case 'satellite': return <Satellite {...item} />
     case 'mini': return <Mini {...item} />

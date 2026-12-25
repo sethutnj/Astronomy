@@ -16,7 +16,7 @@ import { VakyaSlide } from './Vakya'
  * - Tamil eclipse methods, 144/720 shadow at Tirvalour: L. Gislen, J. Astron. Hist. Heritage 26(2), 391-399 (2023)
  * - Verses: Tamil Wikisource (Purananuru 229, Paripadal 11)
  * - Paripadal 11 and 17 June 634: L. D. Swamikannu Pillai; the sky shown is our own calculation
- * - Stone alignments: S. M. Menon, M. N. Vahia & K. Rao (Byse, Nilaskal)
+ * - Stone alignments: S. M. Menon, M. N. Vahia & K. Rao (Byse, Nilaskal); Kalaiyarkovil site as reported in Dinamalar and Dinakaran, 25 December 2023
  * - Observatories: Indian Institute of Astrophysics; NCRA-TIFR (Ooty)
  */
 export const tamilSlides: Slide[] = [

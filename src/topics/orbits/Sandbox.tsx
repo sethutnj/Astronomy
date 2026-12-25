@@ -1,3 +1,6 @@
+import { bi } from '../../lib/bi'
+import { useLang } from '../../hooks/useLang'
+import type { Bi } from '../tamil/lib'
 import { useEffect, useRef, useState } from 'react'
 import { DemoSlide, Panel, Stat } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
@@ -38,22 +41,23 @@ function describe(x: number, y: number, vx: number, vy: number) {
   const v = Math.hypot(vx, vy)
   const energy = (v * v) / 2 - GM / r
   const ratio = v / Math.sqrt(GM / r)
-  if (energy >= 0) return { text: 'Escapes: too fast to be held', ratio }
+  if (energy >= 0) return { text: bi('Escapes: too fast to be held', 'தப்பிவிடும்: மிக அதிக வேகம்'), ratio }
   // Closest approach
   const h = (x - center.x) * vy - (y - center.y) * vx
   const a = -GM / (2 * energy)
   const e = Math.sqrt(Math.max(0, 1 + (2 * energy * h * h) / (GM * GM)))
-  if (a * (1 - e) < STAR_R) return { text: 'Falls into the star', ratio }
-  if (e < 0.06) return { text: 'Near-circular orbit', ratio }
-  return { text: `Elliptical orbit (e = ${e.toFixed(2)})`, ratio }
+  if (a * (1 - e) < STAR_R) return { text: bi('Falls into the star', 'விண்மீனுக்குள் விழும்'), ratio }
+  if (e < 0.06) return { text: bi('Near-circular orbit', 'ஏறக்குறைய வட்டப் பாதை'), ratio }
+  return { text: bi(`Elliptical orbit (e = ${e.toFixed(2)})`, `நீள்வட்டப் பாதை (e = ${e.toFixed(2)})`), ratio }
 }
 
 export function SandboxSlide() {
+  const { t } = useLang()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const bodies = useRef<Body[]>([])
   const drag = useRef<Drag | null>(null)
   const paused = useRef(false)
-  const [info, setInfo] = useState<{ text: string; ratio: number } | null>(null)
+  const [info, setInfo] = useState<{ text: Bi; ratio: number } | null>(null)
   const [count, setCount] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
 
@@ -172,14 +176,14 @@ export function SandboxSlide() {
     <DemoSlide
       fact="sandbox"
       kicker="Orbits & Gravity · 3"
-      title="Orbit sandbox: launch your own satellites"
-      lead="Press and drag anywhere to aim. The arrow sets the direction and speed; let go to launch. The dotted line predicts the path. Can you make a perfect circle?"
+      title={t('Orbit sandbox: launch your own satellites', 'நீங்களே துணைக்கோள்களை ஏவுங்கள்')}
+      lead={t('Press and drag anywhere to aim. The arrow sets the direction and speed; let go to launch. The dotted line predicts the path. Can you make a perfect circle?', 'எங்கும் அழுத்தி இழுத்துக் குறி வையுங்கள். கோடு திசையையும் வேகத்தையும் காட்டும்; விட்டால் ஏவப்படும். புள்ளிக்கோடு பாதையைக் கணிக்கிறது. சரியான வட்டத்தை உருவாக்க முடியுமா?')}
       visual={
         <canvas
           ref={canvasRef}
           className="aspect-[48/25] w-full touch-none rounded-2xl border border-space-700 bg-space-950/70"
           role="img"
-          aria-label="Orbit sandbox. Drag to launch satellites around the star, or use the buttons."
+          aria-label={t('Orbit sandbox. Drag to launch satellites around the star, or use the buttons.', 'விண்மீனைச் சுற்றித் துணைக்கோள்களை ஏவ இழுங்கள், அல்லது பொத்தான்களைப் பயன்படுத்துங்கள்.')}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId)
             const p = toCanvas(e)
@@ -203,11 +207,11 @@ export function SandboxSlide() {
       panel={
         <>
           <Panel className="space-y-3">
-            <div className="text-sm font-medium text-dim">Quick launches from the same spot</div>
+            <div className="text-sm font-medium text-dim">{t('Quick launches from the same spot', 'ஒரே இடத்திலிருந்து விரைவு ஏவல்')}</div>
             <div className="grid grid-cols-3 gap-2">
-              <button type="button" onClick={() => preset('circle')} className="rounded-lg border border-space-600 py-2 text-sm hover:border-aurora">Circle</button>
-              <button type="button" onClick={() => preset('ellipse')} className="rounded-lg border border-space-600 py-2 text-sm hover:border-earth">Ellipse</button>
-              <button type="button" onClick={() => preset('escape')} className="rounded-lg border border-space-600 py-2 text-sm hover:border-[#f472b6]">Escape</button>
+              <button type="button" onClick={() => preset('circle')} className="rounded-lg border border-space-600 py-2 text-sm hover:border-aurora">{t('Circle', 'வட்டம்')}</button>
+              <button type="button" onClick={() => preset('ellipse')} className="rounded-lg border border-space-600 py-2 text-sm hover:border-earth">{t('Ellipse', 'நீள்வட்டம்')}</button>
+              <button type="button" onClick={() => preset('escape')} className="rounded-lg border border-space-600 py-2 text-sm hover:border-[#f472b6]">{t('Escape', 'தப்பல்')}</button>
             </div>
             <div className="flex gap-2">
               <button
@@ -218,7 +222,7 @@ export function SandboxSlide() {
                 }}
                 className="flex-1 rounded-lg border border-space-600 py-1.5 text-sm text-dim hover:text-star"
               >
-                {isPaused ? 'Resume' : 'Pause'}
+                {isPaused ? t('Resume', 'தொடர்') : t('Pause', 'நிறுத்து')}
               </button>
               <button
                 type="button"
@@ -229,21 +233,21 @@ export function SandboxSlide() {
                 }}
                 className="flex-1 rounded-lg border border-space-600 py-1.5 text-sm text-dim hover:text-star"
               >
-                Clear all
+                {t('Clear all', 'எல்லாம் அழி')}
               </button>
             </div>
           </Panel>
           <Panel className="grid grid-cols-2 gap-4" >
-            <Stat label="Launch" value={info?.text ?? 'Drag to aim'} />
-            <Stat label="Speed" value={info ? `${info.ratio.toFixed(2)}×` : '–'} hint="of circular speed here" />
+            <Stat label={t('Launch', 'ஏவல்')} value={info ? t(...info.text) : t('Drag to aim', 'இழுத்துக் குறி வையுங்கள்')} />
+            <Stat label={t('Speed', 'வேகம்')} value={info ? `${info.ratio.toFixed(2)}×` : '–'} hint={t('of circular speed here', 'இங்குள்ள வட்டப்பாதை வேகத்தில்')} />
           </Panel>
-          <p className="text-sm text-dim">{count} satellite{count === 1 ? '' : 's'} launched</p>
+          <p className="text-sm text-dim">{t(`${count} satellite${count === 1 ? '' : 's'} launched`, `ஏவியவை: ${count}`)}</p>
           <BasicOnly>
-            <p className="text-dim">Try: launch sideways, not towards the star. Too slow and it falls in; too fast and it flies away.</p>
+            <p className="text-dim">{t('Try: launch sideways, not towards the star. Too slow and it falls in; too fast and it flies away.', 'முயலுங்கள்: விண்மீனை நோக்கி அல்ல, பக்கவாட்டில் ஏவுங்கள். வேகம் குறைந்தால் உள்ளே விழும்; கூடினால் பறந்துவிடும்.')}</p>
           </BasicOnly>
-          <Advanced title="Energy decides the shape">
-            <p>Total energy E = ½v² − GM/r. E &lt; 0: bound ellipse. E = 0: parabola (just escapes). E &gt; 0: hyperbola.</p>
-            <p className="mt-2">Escape needs v ≥ √2 × circular speed ≈ 1.41×. The simulation uses velocity-Verlet integration.</p>
+          <Advanced title={t('Energy decides the shape', 'வடிவத்தைத் தீர்மானிப்பது ஆற்றல்')}>
+            <p>{t('Total energy E = ½v² − GM/r. E < 0: bound ellipse. E = 0: parabola (just escapes). E > 0: hyperbola.', 'மொத்த ஆற்றல் E = ½v² − GM/r. E < 0: நீள்வட்டம். E = 0: பரவளையம் (தப்பும் எல்லை). E > 0: அதிபரவளையம்.')}</p>
+            <p className="mt-2">{t('Escape needs v ≥ √2 × circular speed ≈ 1.41×. The simulation uses velocity-Verlet integration.', 'தப்ப v ≥ √2 × வட்டப்பாதை வேகம் ≈ 1.41× தேவை. இந்தக் கணிப்பு velocity-Verlet முறையைப் பயன்படுத்துகிறது.')}</p>
           </Advanced>
         </>
       }

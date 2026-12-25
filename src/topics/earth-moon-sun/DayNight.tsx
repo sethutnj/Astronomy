@@ -1,3 +1,5 @@
+import { bi } from '../../lib/bi'
+import { useLang } from '../../hooks/useLang'
 import { useState } from 'react'
 import { PlayButton, Slider } from '../../components/Controls'
 import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
@@ -20,11 +22,11 @@ const formatTime = (h: number) => {
 
 function describe(hour: number) {
   const sunHeight = Math.cos(((hour - 12) / 24) * Math.PI * 2) // 1 at noon, -1 at midnight
-  if (sunHeight > 0.12) return { label: 'Daytime: the Sun is up', color: 'var(--color-sun)' }
-  if (sunHeight < -0.12) return { label: 'Night-time: you face away from the Sun', color: 'var(--color-earth)' }
+  if (sunHeight > 0.12) return { label: bi('Daytime: the Sun is up', 'பகல்: சூரியன் வானில் உள்ளது'), color: 'var(--color-sun)' }
+  if (sunHeight < -0.12) return { label: bi('Night-time: you face away from the Sun', 'இரவு: நீங்கள் சூரியனுக்கு எதிர்ப்பக்கம் உள்ளீர்கள்'), color: 'var(--color-earth)' }
   return hour < 12
-    ? { label: 'Sunrise: turning into the light', color: '#fb923c' }
-    : { label: 'Sunset: turning out of the light', color: '#fb923c' }
+    ? { label: bi('Sunrise: turning into the light', 'சூரிய உதயம்: ஒளிக்குள் சுழல்கிறீர்கள்'), color: '#fb923c' }
+    : { label: bi('Sunset: turning out of the light', 'சூரிய மறைவு: ஒளியிலிருந்து விலகுகிறீர்கள்'), color: '#fb923c' }
 }
 
 // Simple continent-like blobs so the spin is visible.
@@ -38,6 +40,7 @@ const LAND = [
 const VIEW = [0, 0, 600, 380] as const
 
 export function DayNightSlide() {
+  const { lang, t } = useLang()
   const [hour, setHour] = useState(9)
   const [playing, setPlaying] = useState(false)
   usePlayLoop(playing, (dt) => setHour((h) => mod(h + dt * 2.5, 24)))
@@ -59,11 +62,11 @@ export function DayNightSlide() {
     <DemoSlide
       fact="day-night"
       kicker="Earth, Moon & Sun · 1"
-      title="Why do we have day and night?"
+      title={t('Why do we have day and night?', 'பகலும் இரவும் ஏன் ஏற்படுகின்றன?')}
       lead={
         <>
-          The Sun always lights one half of Earth. Earth spins once a day, carrying you from the lit half into the dark
-          half and back again. We are looking down on the North Pole.
+          {lang === 'ta' ? <>சூரியன் எப்போதும் பூமியின் ஒரு பாதிக்கு ஒளி தருகிறது. பூமி நாளுக்கு ஒருமுறை சுழன்று, உங்களை ஒளியிலிருந்து இருளுக்கும் மீண்டும் ஒளிக்கும் கொண்டுசெல்கிறது. இது வட துருவத்துக்கு மேலிருந்து பார்க்கும் காட்சி.</> : <>The Sun always lights one half of Earth. Earth spins once a day, carrying you from the lit half into the dark
+          half and back again. We are looking down on the North Pole.</>}
         </>
       }
       visual={
@@ -71,7 +74,7 @@ export function DayNightSlide() {
           viewBox={VIEW}
           maxVh={62}
           className="w-full"
-          label={`Earth seen from above the North Pole at ${formatTime(hour)}. ${state.label}.`}
+          label={t(`Earth seen from above the North Pole at ${formatTime(hour)}. ${state.label[0]}.`, `வட துருவத்துக்கு மேலிருந்து பூமி, நேரம் ${formatTime(hour)}. ${state.label[1]}.`)}
           items={items}
           under={
             <>
@@ -82,7 +85,7 @@ export function DayNightSlide() {
         >
           {(flat) => (<>
           {flat && <circle cx={-20} cy={CY} r={70} fill="var(--color-sun)" />}
-          <text x={20} y={CY + 100} fill="var(--color-sun)" fontSize={16} fontWeight={600}>Sun</text>
+          <text x={20} y={CY + 100} fill="var(--color-sun)" fontSize={16} fontWeight={600}>{t('Sun', 'சூரியன்')}</text>
           <SunRays x1={70} x2={240} ys={[80, 135, 190, 245, 300]} />
 
           {/* Earth, spinning */}
@@ -103,12 +106,12 @@ export function DayNightSlide() {
           {flat && <path d={`M ${CX} ${CY - R} A ${R} ${R} 0 0 1 ${CX} ${CY + R} Z`} fill="rgba(3,5,20,0.72)" />}
           <line x1={CX} y1={CY - R - 14} x2={CX} y2={CY + R + 14} stroke="rgba(255,255,255,0.25)" strokeDasharray="4 6" />
           <circle cx={CX} cy={CY} r={5} fill="#fff" />
-          <text x={CX - 80} y={CY - R - 22} fill="var(--color-sun)" fontSize={15} textAnchor="middle">Day side</text>
-          <text x={CX + 80} y={CY - R - 22} fill="var(--color-earth)" fontSize={15} textAnchor="middle">Night side</text>
+          <text x={CX - 80} y={CY - R - 22} fill="var(--color-sun)" fontSize={15} textAnchor="middle">{t('Day side', 'பகல் பக்கம்')}</text>
+          <text x={CX + 80} y={CY - R - 22} fill="var(--color-earth)" fontSize={15} textAnchor="middle">{t('Night side', 'இரவுப் பக்கம்')}</text>
           {/* Spin direction */}
           <path d={`M ${CX + R + 30} ${CY + 60} A ${R + 30} ${R + 30} 0 0 0 ${CX + R + 30} ${CY - 60}`} fill="none" stroke="var(--color-dim)" strokeWidth={2} />
           <path d={`M ${CX + R + 22} ${CY - 52} L ${CX + R + 31} ${CY - 62} L ${CX + R + 40} ${CY - 50}`} fill="none" stroke="var(--color-dim)" strokeWidth={2} />
-          <text x={CX + R + 20} y={CY + 90} fill="var(--color-dim)" fontSize={15} textAnchor="middle">spin</text>
+          <text x={CX + R + 20} y={CY + 90} fill="var(--color-dim)" fontSize={15} textAnchor="middle">{t('spin', 'சுழற்சி')}</text>
           </>)}
         </Stage3D>
       }
@@ -116,11 +119,11 @@ export function DayNightSlide() {
         <>
           <Panel className="space-y-4">
             <div className="flex items-center justify-between">
-              <Stat label="Your local time" value={formatTime(hour)} />
+              <Stat label={t('Your local time', 'உங்கள் நேரம்')} value={formatTime(hour)} />
               <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
             </div>
             <Slider
-              label="Time of day"
+              label={t('Time of day', 'நாளின் நேரம்')}
               value={hour}
               min={0}
               max={24}
@@ -133,20 +136,20 @@ export function DayNightSlide() {
               accent="var(--color-sun)"
             />
           </Panel>
-          <Callout color={state.color}>{state.label}</Callout>
+          <Callout color={state.color}>{t(...state.label)}</Callout>
           <Panel>
             <p className="text-dim">
-              The red dot is you. Noon is when you face the Sun directly; midnight is when you face straight away from it.
-              The Sun doesn't move around us: <em>we</em> turn.
+              {lang === 'ta' ? <>சிவப்புப் புள்ளி நீங்கள். நேராகச் சூரியனை நோக்கும்போது நண்பகல்; நேர் எதிர்ப்பக்கம் இருக்கும்போது நள்ளிரவு. சூரியன் நம்மைச் சுற்றவில்லை: <em>நாம்தான்</em> சுழல்கிறோம்.</> : <>The red dot is you. Noon is when you face the Sun directly; midnight is when you face straight away from it.
+              The Sun doesn't move around us: <em>we</em> turn.</>}
             </p>
           </Panel>
-          <Advanced title="Sidereal vs solar day">
+          <Advanced title={t('Sidereal vs solar day', 'விண்மீன் நாளும் சூரிய நாளும்')}>
             <p>
-              Earth turns 360° in <strong className="text-star">23 h 56 min</strong> (a sidereal day). But Earth also moves
+              {lang === 'ta' ? <>பூமி 360° சுழல <strong className="text-star">23 மணி 56 நிமிடம்</strong> ஆகும் (விண்மீன் நாள்). ஆனால் பூமி தன் <Term id="orbit">சுற்றுப்பாதையில்</Term> தினமும் சுமார் 1° நகர்வதால், சூரியன் அதே இடத்துக்குத் திரும்ப சுமார் 361° சுழல வேண்டும்: அதுவே 24 மணி நேரச் சூரிய நாள்.</> : <>Earth turns 360° in <strong className="text-star">23 h 56 min</strong> (a sidereal day). But Earth also moves
               about 1° along its <Term id="orbit">orbit</Term> each day, so it must turn ~361° for the Sun to return to the same
-              place: the 24 h solar day.
+              place: the 24 h solar day.</>}
             </p>
-            <p className="mt-2">At the equator the ground moves at about 1,670 km/h; at latitude φ it is 1,670 × cos φ km/h.</p>
+            <p className="mt-2">{t('At the equator the ground moves at about 1,670 km/h; at latitude φ it is 1,670 × cos φ km/h.', 'நிலநடுக்கோட்டில் தரை மணிக்குச் சுமார் 1,670 கி.மீ வேகத்தில் நகர்கிறது; φ அட்சரேகையில் அது 1,670 × cos φ கி.மீ/மணி.')}</p>
           </Advanced>
         </>
       }

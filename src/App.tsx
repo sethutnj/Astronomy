@@ -5,10 +5,14 @@ import { PwaStatus } from './components/PwaStatus'
 import { Starfield } from './components/Starfield'
 import { LanguageProvider } from './context/LanguageProvider'
 import { LevelProvider } from './context/LevelProvider'
+import Calendar from './pages/Calendar'
+import Concept from './pages/Concept'
 import Glossary from './pages/Glossary'
 import Home from './pages/Home'
+import Notes from './pages/Notes'
 import Presenter from './pages/Presenter'
 import Tonight from './pages/Tonight'
+import TryIt from './pages/TryIt'
 
 export default function App() {
   return (
@@ -23,7 +27,11 @@ export default function App() {
         <ErrorBoundary fallback={<AppError />}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/concept" element={<Concept />} />
           <Route path="/glossary" element={<Glossary />} />
+          <Route path="/notes/:topicId?/:slide?" element={<Notes />} />
+          <Route path="/try/:topicId?" element={<TryIt />} />
           <Route path="/tonight" element={<Tonight />} />
           <Route path="/topic/:topicId" element={<Navigate to="1" replace />} />
           <Route path="/topic/:topicId/:slide" element={<Presenter />} />

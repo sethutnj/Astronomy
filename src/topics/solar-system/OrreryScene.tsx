@@ -1,3 +1,4 @@
+import { useLang } from '../../hooks/useLang'
 import { Line, OrbitControls, Stars } from '@react-three/drei'
 import { Canvas, events as defaultEvents, useFrame, type EventManager, type RootState } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
@@ -46,7 +47,7 @@ function OrbitPath({ radius, highlight }: { radius: number; highlight: boolean }
   return <Line points={points} color={highlight ? '#ffffff' : '#3b4377'} lineWidth={highlight ? 1.6 : 1} transparent opacity={highlight ? 0.9 : 0.6} />
 }
 
-function PlanetBody({ planet, index, speed, selected, onSelect, showLabels }: { planet: Planet; index: number } & Omit<SceneProps, 'showOrbits'>) {
+function PlanetBody({ planet, name, index, speed, selected, onSelect, showLabels }: { planet: Planet; name: string; index: number } & Omit<SceneProps, 'showOrbits'>) {
   const group = useRef<Group>(null)
   const spin = useRef<Group>(null)
   const angle = useRef(index * 1.7)
@@ -88,7 +89,7 @@ function PlanetBody({ planet, index, speed, selected, onSelect, showLabels }: { 
           <meshBasicMaterial color="#ffffff" side={DoubleSide} />
         </mesh>
       )}
-      {(showLabels || isSelected) && <Label3D text={planet.name} position={[0, r + 1.9, 0]} highlight={isSelected} />}
+      {(showLabels || isSelected) && <Label3D text={name} position={[0, r + 1.9, 0]} highlight={isSelected} />}
     </group>
   )
 }
@@ -115,6 +116,7 @@ function Sun() {
 }
 
 export default function OrreryScene(props: SceneProps) {
+  const { t } = useLang()
   return (
     <Canvas events={scaledEvents} resize={{ offsetSize: true, scroll: false }} camera={{ position: [0, 50, 70], fov: 50 }} dpr={[1, 2]} onPointerMissed={() => props.onSelect(null)}>
       <ambientLight intensity={0.12} />
@@ -123,7 +125,7 @@ export default function OrreryScene(props: SceneProps) {
       <Sun />
       {props.showOrbits && PLANETS.map((p) => <OrbitPath key={p.id} radius={orbitRadius(p.au)} highlight={props.selected === p.id} />)}
       {PLANETS.map((p, i) => (
-        <PlanetBody key={p.id} planet={p} index={i} {...props} />
+        <PlanetBody key={p.id} planet={p} name={t(...p.name)} index={i} {...props} />
       ))}
       <OrbitControls enablePan={false} minDistance={15} maxDistance={160} />
     </Canvas>

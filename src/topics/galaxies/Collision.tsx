@@ -1,3 +1,4 @@
+import { useLang } from '../../hooks/useLang'
 import { useEffect, useRef, useState } from 'react'
 import { PlayButton, Segmented, Slider } from '../../components/Controls'
 import { DemoSlide, Panel, Stat } from '../../components/DemoSlide'
@@ -64,6 +65,7 @@ function accel(x: number, y: number, cores: Core[], skip = -1) {
 }
 
 export function CollisionSlide() {
+  const { lang, t } = useLang()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [spin, setSpin] = useState<Spin>('same')
   const [speed, setSpeed] = useState(1)
@@ -157,26 +159,26 @@ export function CollisionSlide() {
     <DemoSlide
       fact="collision"
       kicker="Galaxies · 3"
-      title="When galaxies collide"
-      lead="Galaxies often crash into each other. Their stars almost never hit (they are too far apart), but gravity flings out long “tidal tails” and the two eventually merge into one bigger galaxy."
-      visual={<canvas ref={canvasRef} className="aspect-[48/25] w-full rounded-2xl border border-space-700 bg-[#03040b]" role="img" aria-label="Simulation of two disk galaxies colliding and forming tidal tails" />}
+      title={t('When galaxies collide', 'விண்மீன் திரள்கள் மோதும்போது')}
+      lead={t('Galaxies often crash into each other. Their stars almost never hit (they are too far apart), but gravity flings out long “tidal tails” and the two eventually merge into one bigger galaxy.', 'விண்மீன் திரள்கள் அடிக்கடி மோதுகின்றன. விண்மீன்கள் ஏறக்குறைய மோதுவதே இல்லை (இடைவெளி மிக அதிகம்); ஆனால் ஈர்ப்பு நீண்ட “ஓத வால்களை” வீசுகிறது; இறுதியில் இரண்டும் ஒரே பெரிய திரளாகின்றன.')}
+      visual={<canvas ref={canvasRef} className="aspect-[48/25] w-full rounded-2xl border border-space-700 bg-[#03040b]" role="img" aria-label={t('Simulation of two disk galaxies colliding and forming tidal tails', 'இரு வட்டுத் திரள்கள் மோதி ஓத வால்களை உருவாக்கும் உருவகம்')} />}
       panel={
         <>
           <Panel className="space-y-4">
             <div className="flex items-center justify-between">
-              <Stat label="Time since start" value={`≈ ${Math.round(time * MYR_PER_UNIT)} million years`} hint="rough scale" />
+              <Stat label={t('Time since start', 'தொடங்கி ஆன காலம்')} value={t(`≈ ${Math.round(time * MYR_PER_UNIT)} million years`, `≈ ${Math.round((time * MYR_PER_UNIT) / 10)} கோடி ஆண்டுகள்`)} hint={t('rough scale', 'தோராயமாக')} />
               <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
             </div>
-            <Slider label="Simulation speed" value={speed} min={0.25} max={3} step={0.25} onChange={setSpeed} display={`${speed}×`} />
-            <Segmented label="Orange galaxy spins" value={spin} onChange={setSpin} options={[{ value: 'same', label: 'Same way' }, { value: 'opposite', label: 'Opposite way' }]} />
-            <button type="button" onClick={() => setRun((r) => r + 1)} className="w-full rounded-full bg-sun py-2 font-semibold text-space-950 hover:brightness-110">Restart collision</button>
+            <Slider label={t('Simulation speed', 'ஓட்ட வேகம்')} value={speed} min={0.25} max={3} step={0.25} onChange={setSpeed} display={`${speed}×`} />
+            <Segmented label={t('Orange galaxy spins', 'ஆரஞ்சுத் திரளின் சுழற்சி')} value={spin} onChange={setSpin} options={[{ value: 'same', label: t('Same way', 'அதே திசை') }, { value: 'opposite', label: t('Opposite way', 'எதிர்த் திசை') }]} />
+            <button type="button" onClick={() => setRun((r) => r + 1)} className="w-full rounded-full bg-sun py-2 font-semibold text-space-950 hover:brightness-110">{t('Restart collision', 'மீண்டும் மோதவிடு')}</button>
           </Panel>
           <BasicOnly>
-            <p className="text-dim">Our Milky Way and the Andromeda Galaxy are heading towards each other at about 110 km/s. They may merge in several billion years.</p>
+            <p className="text-dim">{t('Our Milky Way and the Andromeda Galaxy are heading towards each other at about 110 km/s. They may merge in several billion years.', 'நம் பால்வெளியும் ஆண்ட்ரோமெடா திரளும் வினாடிக்குச் சுமார் 110 கி.மீ வேகத்தில் நெருங்குகின்றன. பல நூறு கோடி ஆண்டுகளில் அவை ஒன்றாகலாம்.')}</p>
           </BasicOnly>
-          <Advanced title="About this model">
-            <p>Each galaxy is a heavy core plus 700 massless “test stars” orbiting it (a restricted N-body model, as used by Toomre &amp; Toomre in 1972). Stars that spin the same way as the encounter get flung out into long tails.</p>
-            <p className="mt-2">Recent studies give roughly a 50:50 chance that the Milky Way and Andromeda merge within the next 10 billion years.</p>
+          <Advanced title={t('About this model', 'இந்த மாதிரி பற்றி')}>
+            <p>{lang === 'ta' ? <>ஒவ்வொரு திரளும் ஒரு கனமான மையமும் அதைச் சுற்றும் நிறையற்ற 700 “சோதனை விண்மீன்களும்” கொண்டது (1972-இல் டூம்ரே சகோதரர்கள் பயன்படுத்திய முறை). மோதலின் திசையிலேயே சுழலும் விண்மீன்கள் நீண்ட வால்களாக வீசப்படுகின்றன.</> : <>Each galaxy is a heavy core plus 700 massless “test stars” orbiting it (a restricted N-body model, as used by Toomre &amp; Toomre in 1972). Stars that spin the same way as the encounter get flung out into long tails.</>}</p>
+            <p className="mt-2">{t('Recent studies give roughly a 50:50 chance that the Milky Way and Andromeda merge within the next 10 billion years.', 'பால்வெளியும் ஆண்ட்ரோமெடாவும் அடுத்த 1,000 கோடி ஆண்டுகளுக்குள் இணைய ஏறக்குறைய 50:50 வாய்ப்பு என்று அண்மை ஆய்வுகள் கூறுகின்றன.')}</p>
           </Advanced>
         </>
       }

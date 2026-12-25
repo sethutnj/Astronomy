@@ -35,6 +35,9 @@ type Body = At & {
   detail?: number
 }
 
+/** Something on the Moon's ground: where it stands on the picture (its depth follows from that) and how large it looks there. */
+export type OnMoon = { x: number; y: number; size: number }
+
 /** `a` and `b` are the half-length and half-width as seen, `lean` turns the ellipse anticlockwise in degrees. */
 export type Orbit = { a: number; b: number; lean: number; seconds: number; start: number; depth: number; color: string }
 
@@ -80,6 +83,9 @@ export type Item =
   /** A person standing on `y`, jumping `jump` high for `air` seconds. */
   | { k: 'person'; x: number; y: number; h: number; color: string; jump?: number; air?: number; z?: number }
   | { k: 'taj'; x: number; y: number; h: number; z?: number }
+  /** The Moon's surface from the skyline to the foot of the picture, with a flag, a lander and a rover driving round `path`.
+   * Small rocks are scattered everywhere but `clear` (left, top, right, bottom); an orbiter crosses the sky at height `y`. */
+  | { k: 'moonland'; skyline: number; craters: readonly (readonly [x: number, y: number, r: number])[]; flag: OnMoon; lander: OnMoon; rover: { size: number; seconds: number; path: readonly Pt[] }; boulders: readonly (readonly [x: number, y: number, r: number])[]; clear?: readonly [number, number, number, number]; orbiter: { y: number; size: number; seconds: number } }
   | { k: 'station'; x: number; y: number; r: number; angle: number; dim: boolean }
   /** A satellite. With an `orbit` it goes round (x, y) on a tilted ellipse, passing in front and then behind. */
   | { k: 'satellite'; x: number; y: number; r: number; orbit?: Orbit }

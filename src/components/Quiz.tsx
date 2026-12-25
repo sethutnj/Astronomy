@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useSlideNext } from '../context/slide-keys'
+import { hasActivity } from '../data/activities'
 import type { Question } from '../data/quizzes'
 import type { quizzesTa } from '../data/quizzes.ta'
 import { useLang } from '../hooks/useLang'
@@ -15,7 +17,7 @@ import { Stage3D } from './lowpoly/Stage3D'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
-type Props = { title: string; titleTa: string; questions: Question[]; accent: string }
+type Props = { topicId: string; title: string; titleTa: string; questions: Question[]; accent: string }
 type Progress = { n: number; picked: number | null; revealed: boolean; score: number }
 
 const START: Progress = { n: 0, picked: null, revealed: false, score: 0 }
@@ -55,7 +57,7 @@ function AnswerMark({ state, letter }: { state: 'idle' | 'right' | 'wrong' | 'di
  * The clicker's "next" reveals the answer, then moves to the next question, and only
  * leaves the slide once the score is showing.
  */
-function QuizRun({ title: titleEn, titleTa, questions, accent, storeKey }: Props & { storeKey: string }) {
+function QuizRun({ topicId, title: titleEn, titleTa, questions, accent, storeKey }: Props & { storeKey: string }) {
   const { t } = useLang()
   const wide = useWide()
   const title = t(titleEn, titleTa)
@@ -134,7 +136,8 @@ function QuizRun({ title: titleEn, titleTa, questions, accent, storeKey }: Props
             <div className="flex min-h-0 flex-col rounded-2xl border border-space-700 bg-space-900/75 p-5">
               <p className="text-lg font-semibold" style={{ color: `color-mix(in srgb, ${accent} var(--ink), #05060f)` }}>{title} · {quizWord}</p>
               <p className="mt-3 text-lg leading-snug text-dim">{t('Go back over any answers the class was unsure of, or press Next to go on.', 'வகுப்புக்கு ஐயமிருந்த விடைகளை மீண்டும் பாருங்கள், அல்லது தொடர “அடுத்து” அழுத்துங்கள்.')}</p>
-              <button type="button" onClick={restart} className="mt-auto rounded-full border border-space-600 px-6 py-3 text-lg font-semibold text-star hover:border-star">{t('Try again', 'மீண்டும் முயல்க')}</button>
+              {hasActivity(topicId) && <Link to={`/try/${topicId}`} className="mt-auto mb-3 flex items-center justify-center gap-2 rounded-full bg-sun px-6 py-3 text-lg font-semibold text-space-950 hover:brightness-110">{t('Try it at home', 'வீட்டில் செய்து பாருங்கள்')}<ChevronRight className="h-5 w-5" /></Link>}
+              <button type="button" onClick={restart} className={`${hasActivity(topicId) ? '' : 'mt-auto '}rounded-full border border-space-600 px-6 py-3 text-lg font-semibold text-star hover:border-star`}>{t('Try again', 'மீண்டும் முயல்க')}</button>
             </div>
           </div>
         </div>
@@ -149,6 +152,7 @@ function QuizRun({ title: titleEn, titleTa, questions, accent, storeKey }: Props
         <button type="button" onClick={restart} className="mt-8 rounded-full border border-space-600 bg-space-900/70 px-6 py-2.5 text-lg hover:border-nebula">
           {t('Try again', 'மீண்டும் முயல்க')}
         </button>
+        {hasActivity(topicId) && <Link to={`/try/${topicId}`} className="mx-auto mt-4 flex min-h-[44px] w-fit items-center gap-1.5 text-lg font-semibold text-sun underline-offset-4 hover:underline">{t('Try it at home', 'வீட்டில் செய்து பாருங்கள்')}<ChevronRight className="h-5 w-5" /></Link>}
       </div>
     )
   }
@@ -319,12 +323,12 @@ function spreadAnswers(questions: Question[], seed: number) {
  * Picks the questions for the current level and language. Each level keeps its own progress;
  * changing language keeps your place and score. The correct answer always comes from the English data.
  */
-export function Quiz({ title, titleTa, questions, questionsTa, accent }: Props & { questionsTa?: TaQuestions }) {
+export function Quiz({ topicId, title, titleTa, questions, questionsTa, accent }: Props & { questionsTa?: TaQuestions }) {
   const { level } = useLevel()
   const { lang } = useLang()
   const localised = lang === 'ta' && questionsTa ? questions.map((q, i) => (questionsTa[i] ? { ...q, ...questionsTa[i] } : q)) : questions
   const spread = spreadAnswers(localised, hash(title))
   const list = level === 'advanced' ? spread : spread.filter((q) => !q.advanced)
   const storeKey = `${title}|${level}`
-  return <QuizRun key={storeKey} storeKey={storeKey} title={title} titleTa={titleTa} questions={list} accent={accent} />
+  return <QuizRun key={storeKey} storeKey={storeKey} topicId={topicId} title={title} titleTa={titleTa} questions={list} accent={accent} />
 }

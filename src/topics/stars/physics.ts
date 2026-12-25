@@ -1,3 +1,4 @@
+import { bi } from '../../lib/bi'
 import { clamp } from '../../lib/svg'
 
 export const SUN_TEMP = 5772
@@ -35,13 +36,13 @@ export function planck(nm: number, k: number) {
 export const wienPeakNm = (k: number) => 2.898e6 / k
 
 export const SPECTRAL_CLASSES = [
-  { cls: 'O', min: 30_000, color: 'Blue', example: 'Naos (ζ Puppis)' },
-  { cls: 'B', min: 10_000, color: 'Blue-white', example: 'Rigel' },
-  { cls: 'A', min: 7_500, color: 'White', example: 'Sirius, Vega' },
-  { cls: 'F', min: 6_000, color: 'Yellow-white', example: 'Procyon' },
-  { cls: 'G', min: 5_200, color: 'Yellow', example: 'the Sun' },
-  { cls: 'K', min: 3_700, color: 'Orange', example: 'Arcturus' },
-  { cls: 'M', min: 0, color: 'Red', example: 'Betelgeuse, Proxima Centauri' },
+  { cls: 'O', min: 30_000, color: bi('Blue', 'நீல'), example: bi('Naos (ζ Puppis)', 'நாவோஸ் (ζ Puppis)') },
+  { cls: 'B', min: 10_000, color: bi('Blue-white', 'நீல-வெள்ளை'), example: bi('Rigel', 'ரிகல்') },
+  { cls: 'A', min: 7_500, color: bi('White', 'வெள்ளை'), example: bi('Sirius, Vega', 'சிரியஸ், வேகா') },
+  { cls: 'F', min: 6_000, color: bi('Yellow-white', 'மஞ்சள்-வெள்ளை'), example: bi('Procyon', 'புரோசியான்') },
+  { cls: 'G', min: 5_200, color: bi('Yellow', 'மஞ்சள்'), example: bi('the Sun', 'சூரியன்') },
+  { cls: 'K', min: 3_700, color: bi('Orange', 'ஆரஞ்சு'), example: bi('Arcturus', 'சுவாதி') },
+  { cls: 'M', min: 0, color: bi('Red', 'சிவப்பு'), example: bi('Betelgeuse, Proxima Centauri', 'திருவாதிரை, பிராக்சிமா') },
 ] as const
 
 export const spectralClass = (k: number) => SPECTRAL_CLASSES.find((s) => k >= s.min) ?? SPECTRAL_CLASSES[6]

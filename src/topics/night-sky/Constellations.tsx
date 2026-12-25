@@ -1,3 +1,4 @@
+import { useLang } from '../../hooks/useLang'
 import { motion } from 'framer-motion'
 import { EASE_OUT } from '../../lib/motion'
 import { useMemo, useState } from 'react'
@@ -6,7 +7,7 @@ import { DemoSlide, Panel } from '../../components/DemoSlide'
 import { Advanced, BasicOnly } from '../../components/LevelContent'
 import { Term } from '../../components/Term'
 import { seeded } from '../stars/physics'
-import { CONSTELLATIONS, type Constellation } from './catalog'
+import { CONSTELLATIONS, starName, type Constellation } from './catalog'
 
 const W = 640
 const H = 440
@@ -35,15 +36,16 @@ const FIELD = Array.from({ length: 160 }, () => ({ x: rnd() * W, y: rnd() * H, r
 
 /** How far each star really is, nearest first. */
 function DepthView({ c }: { c: Constellation }) {
+  const { t } = useLang()
   const stars = c.stars.filter((s) => s.dist).sort((a, b) => a.dist! - b.dist!)
   const maxD = Math.max(...stars.map((s) => s.dist!))
   return (
-    <ul className="mt-3 space-y-0.5 text-base leading-snug" aria-label={`Distances of the stars in ${c.name}`}>
+    <ul className="mt-3 space-y-0.5 text-base leading-snug" aria-label={t(`Distances of the stars in ${c.name[0]}`, `${c.name[1]}: விண்மீன்களின் தொலைவு`)}>
       {stars.map((s) => (
         <li key={s.name} className="grid grid-cols-[6.5rem_minmax(0,1fr)_8.5rem] items-center gap-3">
-          <span className="text-star">{s.name}</span>
+          <span className="text-star">{t(...starName(s.name))}</span>
           <span className="h-2 rounded-full bg-earth" style={{ width: `${(s.dist! / maxD) * 100}%` }} />
-          <span className="text-right whitespace-nowrap tabular-nums">{s.dist!.toLocaleString()} light-years</span>
+          <span className="text-right whitespace-nowrap tabular-nums">{s.dist!.toLocaleString()} {t('light-years', 'ஒளியாண்டு')}</span>
         </li>
       ))}
     </ul>
@@ -51,6 +53,7 @@ function DepthView({ c }: { c: Constellation }) {
 }
 
 export function ConstellationsSlide() {
+  const { lang, t } = useLang()
   const [id, setId] = useState('orion')
   const [lines, setLines] = useState<'on' | 'off'>('on')
   const [names, setNames] = useState<'on' | 'off'>('off')
@@ -60,11 +63,11 @@ export function ConstellationsSlide() {
   return (
     <DemoSlide
       kicker="The Night Sky · 3"
-      title="Constellations: patterns in the stars"
-      lead="People everywhere joined bright stars into pictures to tell stories, mark the seasons and navigate. Today astronomers divide the whole sky into 88 official constellations."
+      title={t('Constellations: patterns in the stars', 'விண்மீன் கூட்டங்கள்')}
+      lead={t('People everywhere joined bright stars into pictures to tell stories, mark the seasons and navigate. Today astronomers divide the whole sky into 88 official constellations.', 'உலகெங்கும் மக்கள் ஒளிரும் விண்மீன்களை இணைத்து உருவங்களாக்கினர்: கதை சொல்ல, பருவங்களை அறிய, வழி காண. இன்று வானியலாளர்கள் முழு வானத்தையும் 88 கூட்டங்களாகப் பிரித்துள்ளனர்.')}
       visual={
         <div className="rounded-2xl border border-space-700 bg-[#04050d] p-2">
-          <svg viewBox={`0 0 ${W} ${H}`} className="max-h-[58vh] w-full" role="img" aria-label={`Star pattern of ${c.name}`}>
+          <svg viewBox={`0 0 ${W} ${H}`} className="max-h-[58vh] w-full" role="img" aria-label={t(`Star pattern of ${c.name[0]}`, `விண்மீன் வடிவம்: ${c.name[1]}`)}>
             {FIELD.map((f, i) => (
               <circle key={i} cx={f.x} cy={f.y} r={f.r} fill="#cdd6ff" opacity={f.o} />
             ))}
@@ -85,7 +88,7 @@ export function ConstellationsSlide() {
               <g key={s.name}>
                 <circle cx={s.x} cy={s.y} r={Math.max(2.5, 8 - s.mag * 1.7)} fill="#fff" opacity={0.25} />
                 <circle cx={s.x} cy={s.y} r={Math.max(1.6, 5.5 - s.mag * 1.2)} fill="#fff" />
-                {names === 'on' && <text x={s.x + 10} y={s.y - 8} fill="#c4b5fd" fontSize={14}>{s.name}</text>}
+                {names === 'on' && <text x={s.x > W - 130 ? s.x - 10 : s.x + 10} y={s.y - 8} fill="#c4b5fd" fontSize={14} textAnchor={s.x > W - 130 ? 'end' : 'start'}>{t(...starName(s.name))}</text>}
               </g>
             ))}
           </svg>
@@ -97,34 +100,34 @@ export function ConstellationsSlide() {
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {CONSTELLATIONS.map((x) => (
                 <button key={x.id} type="button" onClick={() => setId(x.id)} className={`rounded-lg border px-2 py-1.5 text-sm ${x.id === id ? 'border-star bg-space-700 text-star' : 'border-space-700 text-dim hover:text-star'}`}>
-                  {x.name.replace(' (Ursa Major)', '')}
+                  {t(...x.name).replace(' (Ursa Major)', '')}
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Segmented label="Lines" value={lines} onChange={setLines} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} />
-              <Segmented label="Star names" value={names} onChange={setNames} options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]} />
+              <Segmented label={t('Lines', 'கோடுகள்')} value={lines} onChange={setLines} options={[{ value: 'on', label: t('On', 'காட்டு') }, { value: 'off', label: t('Off', 'மறை') }]} />
+              <Segmented label={t('Star names', 'பெயர்கள்')} value={names} onChange={setNames} options={[{ value: 'off', label: t('Off', 'மறை') }, { value: 'on', label: t('On', 'காட்டு') }]} />
             </div>
           </Panel>
           <Panel>
-            <h2 className="text-2xl font-bold">{c.name}</h2>
-            <div className="text-sm text-sun">{c.meaning}</div>
-            <p className="mt-3 text-dim"><strong className="text-star">How to find it: </strong>{c.find}</p>
-            <p className="mt-2 text-dim"><strong className="text-star">Best seen: </strong>{c.bestSeen}</p>
-            <BasicOnly><p className="mt-2 text-dim">{c.story}</p></BasicOnly>
+            <h2 className="text-2xl font-bold">{t(...c.name)}</h2>
+            <div className="text-sm text-sun">{t(...c.meaning)}</div>
+            <p className="mt-3 text-dim"><strong className="text-star">{t('How to find it: ', 'கண்டுபிடிப்பது எப்படி: ')}</strong>{t(...c.find)}</p>
+            <p className="mt-2 text-dim"><strong className="text-star">{t('Best seen: ', 'சிறப்பாகத் தெரியும் காலம்: ')}</strong>{t(...c.bestSeen)}</p>
+            <BasicOnly><p className="mt-2 text-dim">{t(...c.story)}</p></BasicOnly>
           </Panel>
-          <Advanced title="Not really neighbours">
-            <p>The stars of a <Term id="constellation">constellation</Term> only look close together. They are usually at very different distances.</p>
+          <Advanced title={t('Not really neighbours', 'உண்மையில் அருகருகே இல்லை')}>
+            <p>{lang === 'ta' ? <>ஒரு <Term id="constellation">கூட்டத்தின்</Term> விண்மீன்கள் அருகருகே இருப்பது போலத் தெரிகின்றன. உண்மையில் அவை பெரும்பாலும் வெவ்வேறு தொலைவில் உள்ளன.</> : <>The stars of a <Term id="constellation">constellation</Term> only look close together. They are usually at very different distances.</>}</p>
             {c.stars.some((s) => s.dist) ? (
               <>
                 <DepthView c={c} />
                 {c.id === 'ursa-major' && (
-                  <p className="mt-1">Exception: the five middle stars of the Big Dipper really are a family, born together and moving through space as a group.</p>
+                  <p className="mt-1">{t('Exception: the five middle stars of the Big Dipper really are a family, born together and moving through space as a group.', 'விதிவிலக்கு: சப்தரிஷியின் நடு ஐந்து விண்மீன்களும் உண்மையில் ஒரே குடும்பம்; ஒன்றாகப் பிறந்து, ஒன்றாக நகர்கின்றன.')}</p>
                 )}
-                <p className="mt-1 text-xs">Distances are approximate; for some stars they are still uncertain.</p>
+                <p className="mt-1 text-xs">{t('Distances are approximate; for some stars they are still uncertain.', 'தொலைவுகள் தோராயமானவை; சிலவற்றுக்கு இன்னும் உறுதியாகவில்லை.')}</p>
               </>
             ) : (
-              <p className="mt-2">Choose Orion or the Big Dipper to see their stars’ distances.</p>
+              <p className="mt-2">{t('Choose Orion or the Big Dipper to see their stars’ distances.', 'தொலைவுகளைப் பார்க்க ஓரியனையோ சப்தரிஷியையோ தேர்ந்தெடுங்கள்.')}</p>
             )}
           </Advanced>
         </>

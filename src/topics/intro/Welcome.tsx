@@ -17,17 +17,19 @@ const STOPS: Stop[] = [
   { to: 'black-holes-exoplanets', name: ['Black holes', 'கருந்துளைகள்'], x: 898, y: 214, r: 54, at: 72 },
   { to: 'galaxies', name: ['Galaxies', 'விண்மீன் திரள்கள்'], x: 1080, y: 116, r: 76, at: 80 },
 ]
-const PATH = 'M 470 420 C 560 330 620 330 700 330 S 780 420 850 408 S 980 390 1040 326 S 960 240 898 214 S 960 120 1080 116'
+const PATH = 'M 490 440 C 560 345 620 330 700 330 S 780 420 850 408 S 980 390 1040 326 S 960 240 898 214 S 960 120 1080 116'
 
 const ITEMS: Item[] = [
-  { k: 'earth', x: 420, y: 590, r: 236, depth: 170, turn: -170, pitch: -8, tilt: 0, detail: 5, ...SUNLIT },
+  { k: 'earth', x: 420, y: 642, r: 236, depth: 170, turn: -170, pitch: -8, tilt: 0, detail: 5, ...SUNLIT },
   { k: 'moon', x: 700, y: 330, r: 34, detail: 3, ...SUNLIT },
   { k: 'sun', x: 850, y: 408, r: 54, detail: 3 },
   { k: 'planet', id: 'saturn', x: 1040, y: 326, r: 28, detail: 2 },
   { k: 'blackhole', x: 898, y: 214, r: 20 },
   { k: 'galaxy', type: 'Sc', x: 1080, y: 116, r: 78, pitch: 48, tilt: 18 },
-  { k: 'satellite', x: 420, y: 590, r: 15, orbit: { a: 275, b: 70, lean: 62, seconds: 40, start: 0.95, depth: 200, color: '#ffb347' } },
+  { k: 'satellite', x: 420, y: 642, r: 15, orbit: { a: 275, b: 70, lean: 62, seconds: 40, start: 0.95, depth: 200, color: '#ffb347' } },
 ]
+
+const Tasc = () => <span className="font-brand text-tasc">TASC</span>
 
 /** The opening slide: the whole course in one picture, from home to the far galaxies. */
 export function WelcomeSlide() {
@@ -53,8 +55,21 @@ export function WelcomeSlide() {
   )
   const words = (
     <>
-      <h1 className={`font-display font-extrabold text-balance text-star ${ta ? 'text-4xl leading-[1.15] lg:text-[3.2rem]' : 'text-5xl leading-[0.98] tracking-[-0.035em] lg:text-[4.4rem]'}`}>{t('Exploring the Universe', 'பிரபஞ்சத்தை ஆராய்வோம்')}</h1>
-      <p className="mt-4 max-w-[27rem] text-xl leading-snug text-pretty text-dim">{t('Start at home, travel out past the Moon and the planets, and end among the galaxies.', 'வீட்டிலிருந்து தொடங்கி, நிலாவையும் கோள்களையும் கடந்து, விண்மீன் திரள்கள் வரை செல்வோம்.')}</p>
+      {/* One big word carries the title */}
+      {ta ? (
+        <h1 className="font-display font-extrabold text-star">
+          <span className="block text-2xl leading-tight lg:text-[2.1rem]"><Tasc /> உடன்</span>{' '}
+          <span className="block text-[min(2.9rem,10.4vw)] leading-[1.2] lg:text-[5.2rem]">பிரபஞ்சத்தை</span>{' '}
+          <span className="block text-3xl leading-tight lg:text-[2.7rem]">ஆராய்வோம்</span>
+        </h1>
+      ) : (
+        <h1 className="font-display font-extrabold text-star">
+          <span className="block text-3xl leading-none tracking-[-0.02em] lg:text-[2.7rem]">Explore the</span>{' '}
+          <span className="-ml-[0.04em] block font-wide text-[min(4rem,14.5vw)] leading-[1] tracking-[-0.02em] lg:text-[6.6rem]">Universe</span>{' '}
+          <span className="block text-3xl leading-tight tracking-[-0.02em] lg:text-[2.7rem]">with <Tasc /></span>
+        </h1>
+      )}
+      <p className="mt-3 max-w-[29rem] text-xl leading-snug text-pretty text-star">{t('Meteor showers, eclipses, Zero Shadow Day: get to know the sky events over Thanjavur.', 'விண்கல் மழை, கிரகணம், நிழலில்லா நாள்: தஞ்சை வானில் நிகழும் வானியல் நிகழ்வுகளை அறிவோம்.')}</p>
     </>
   )
   if (!wide)

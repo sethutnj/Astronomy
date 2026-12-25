@@ -8,6 +8,7 @@ const rows: [string, string, string][] = [
   ['F', 'Toggle fullscreen', 'முழுத்திரை ஆன் / ஆஃப்'],
   ['L', 'Switch Basic / Advanced', 'அடிப்படை / மேம்பட்ட நிலை மாற்று'],
   ['C', 'Bright-room / dark-room colours', 'வெளிச்ச அறை / இருண்ட அறை நிறங்கள்'],
+  ['N', 'Notes in a second window', 'குறிப்புகள், இரண்டாவது சாளரத்தில்'],
   ['?', 'Show / hide this help', 'இந்த உதவியைக் காட்டு / மறை'],
   ['T', 'Go to the thank-you slide', 'நன்றி ஸ்லைடுக்குச் செல்'],
   ['H', 'Back to all topics', 'அனைத்துத் தலைப்புகளுக்கும் திரும்பு'],

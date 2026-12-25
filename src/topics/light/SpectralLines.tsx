@@ -1,3 +1,6 @@
+import { bi } from '../../lib/bi'
+import { useLang } from '../../hooks/useLang'
+import type { Bi } from '../tamil/lib'
 import { useState } from 'react'
 import { Callout, DemoSlide, Panel } from '../../components/DemoSlide'
 import { Segmented } from '../../components/Controls'
@@ -6,21 +9,21 @@ import { Term } from '../../components/Term'
 import { wavelengthToCss } from '../../lib/color'
 
 /** Main visible lines in nm (approximate laboratory wavelengths). */
-const ELEMENTS: Record<string, { name: string; lines: number[] }> = {
-  H: { name: 'Hydrogen', lines: [410.2, 434.0, 486.1, 656.3] },
-  He: { name: 'Helium', lines: [447.1, 471.3, 492.2, 501.6, 587.6, 667.8, 706.5] },
-  Na: { name: 'Sodium', lines: [589.0, 589.6] },
-  Ca: { name: 'Calcium', lines: [393.4, 396.8, 422.7] },
-  Mg: { name: 'Magnesium', lines: [516.7, 517.3, 518.4] },
-  Ne: { name: 'Neon', lines: [585.2, 588.2, 594.5, 607.4, 614.3, 616.4, 621.7, 626.6, 633.4, 640.2, 650.7, 659.9, 692.9, 703.2] },
-  Hg: { name: 'Mercury', lines: [404.7, 435.8, 546.1, 577.0, 579.1] },
+const ELEMENTS: Record<string, { name: Bi; lines: number[] }> = {
+  H: { name: bi('Hydrogen', 'ஹைட்ரஜன்'), lines: [410.2, 434.0, 486.1, 656.3] },
+  He: { name: bi('Helium', 'ஹீலியம்'), lines: [447.1, 471.3, 492.2, 501.6, 587.6, 667.8, 706.5] },
+  Na: { name: bi('Sodium', 'சோடியம்'), lines: [589.0, 589.6] },
+  Ca: { name: bi('Calcium', 'கால்சியம்'), lines: [393.4, 396.8, 422.7] },
+  Mg: { name: bi('Magnesium', 'மக்னீசியம்'), lines: [516.7, 517.3, 518.4] },
+  Ne: { name: bi('Neon', 'நியான்'), lines: [585.2, 588.2, 594.5, 607.4, 614.3, 616.4, 621.7, 626.6, 633.4, 640.2, 650.7, 659.9, 692.9, 703.2] },
+  Hg: { name: bi('Mercury', 'பாதரசம்'), lines: [404.7, 435.8, 546.1, 577.0, 579.1] },
 }
 type El = keyof typeof ELEMENTS
 
-const MYSTERIES: { name: string; elements: El[]; reveal: string }[] = [
-  { name: 'Mystery star 1', elements: ['H', 'Na', 'Ca', 'Mg'], reveal: 'A Sun-like star: hydrogen plus metals such as sodium, calcium and magnesium.' },
-  { name: 'Mystery star 2', elements: ['H', 'He'], reveal: 'A very hot blue star: only hydrogen and helium lines show up strongly.' },
-  { name: 'Mystery star 3', elements: ['H', 'Ca'], reveal: 'A white A-type star like Vega, with strong hydrogen and some calcium.' },
+const MYSTERIES: { name: Bi; elements: El[]; reveal: Bi }[] = [
+  { name: bi('Mystery star 1', 'மர்ம விண்மீன் 1'), elements: ['H', 'Na', 'Ca', 'Mg'], reveal: bi('A Sun-like star: hydrogen plus metals such as sodium, calcium and magnesium.', 'சூரியன் போன்ற விண்மீன்: ஹைட்ரஜனுடன் சோடியம், கால்சியம், மக்னீசியம் போன்ற உலோகங்கள்.') },
+  { name: bi('Mystery star 2', 'மர்ம விண்மீன் 2'), elements: ['H', 'He'], reveal: bi('A very hot blue star: only hydrogen and helium lines show up strongly.', 'மிக வெப்பமான நீல விண்மீன்: ஹைட்ரஜன், ஹீலியம் கோடுகள் மட்டுமே தெளிவாகத் தெரிகின்றன.') },
+  { name: bi('Mystery star 3', 'மர்ம விண்மீன் 3'), elements: ['H', 'Ca'], reveal: bi('A white A-type star like Vega, with strong hydrogen and some calcium.', 'வேகா போன்ற வெள்ளை A வகை விண்மீன்: வலுவான ஹைட்ரஜன், சிறிது கால்சியம்.') },
 ]
 
 const NM_MIN = 380
@@ -49,6 +52,7 @@ function Strip({ lines, mode, label }: { lines: number[]; mode: 'emission' | 'ab
 }
 
 export function SpectralLinesSlide() {
+  const { lang, t } = useLang()
   const [mode, setMode] = useState<'explore' | 'mystery'>('explore')
   const [element, setElement] = useState<El>('H')
   const [mystery, setMystery] = useState(0)
@@ -69,23 +73,23 @@ export function SpectralLinesSlide() {
     <DemoSlide
       fact="spectral-lines"
       kicker="Light & Telescopes · 2"
-      title="Barcodes of the elements"
-      lead={<>Spread starlight into a <Term id="spectrum">spectrum</Term> and you see thin lines. Every element makes its own pattern, like a barcode. That's how we know what stars are made of without ever visiting them.</>}
+      title={t('Barcodes of the elements', 'தனிமங்களின் பட்டைக்குறி')}
+      lead={<>{lang === 'ta' ? <>விண்மீன் ஒளியை <Term id="spectrum">நிறமாலையாக</Term> விரித்தால் மெல்லிய கோடுகள் தெரியும். ஒவ்வொரு தனிமத்துக்கும் தனி வடிவம் உண்டு, பட்டைக்குறி போல. விண்மீன்களுக்குச் செல்லாமலே அவை எதனால் ஆனவை என்பதை இப்படித்தான் அறிகிறோம்.</> : <>Spread starlight into a <Term id="spectrum">spectrum</Term> and you see thin lines. Every element makes its own pattern, like a barcode. That's how we know what stars are made of without ever visiting them.</>}</>}
       visual={
         <div className="rounded-2xl border border-space-700 bg-space-950/60 p-4">
-          <svg viewBox={`-10 -20 ${SW + 20} 215`} className="w-full" role="img" aria-label={mode === 'explore' ? `Spectrum lines of ${ELEMENTS[element].name}` : 'Mystery star spectrum compared with your guess'}>
+          <svg viewBox={`-10 -20 ${SW + 20} 215`} className="w-full" role="img" aria-label={mode === 'explore' ? t(`Spectrum lines of ${ELEMENTS[element].name[0]}`, `${ELEMENTS[element].name[1]}: நிறமாலைக் கோடுகள்`) : t('Mystery star spectrum compared with your guess', 'மர்ம விண்மீனின் நிறமாலையும் உங்கள் ஊகமும்')}>
             {mode === 'explore' ? (
               <>
-                <Strip lines={ELEMENTS[element].lines} mode="emission" label={`Glowing ${ELEMENTS[element].name.toLowerCase()} gas: bright lines (emission)`} />
+                <Strip lines={ELEMENTS[element].lines} mode="emission" label={t(`Glowing ${ELEMENTS[element].name[0].toLowerCase()} gas: bright lines (emission)`, `ஒளிரும் ${ELEMENTS[element].name[1]} வாயு: ஒளிர்ந்த கோடுகள் (உமிழ்வு)`)} />
                 <g transform="translate(0 100)">
-                  <Strip lines={ELEMENTS[element].lines} mode="absorption" label={`Starlight through ${ELEMENTS[element].name.toLowerCase()}: dark lines (absorption)`} />
+                  <Strip lines={ELEMENTS[element].lines} mode="absorption" label={t(`Starlight through ${ELEMENTS[element].name[0].toLowerCase()}: dark lines (absorption)`, `${ELEMENTS[element].name[1]} வழியே விண்மீன் ஒளி: இருண்ட கோடுகள் (உட்கவர்வு)`)} />
                 </g>
               </>
             ) : (
               <>
-                <Strip lines={targetLines} mode="absorption" label={`${target.name}: its spectrum`} />
+                <Strip lines={targetLines} mode="absorption" label={t(`${target.name[0]}: its spectrum`, `${target.name[1]}: அதன் நிறமாலை`)} />
                 <g transform="translate(0 100)">
-                  <Strip lines={guessLines} mode="emission" label="Your guess: lines from the elements you picked" />
+                  <Strip lines={guessLines} mode="emission" label={t('Your guess: lines from the elements you picked', 'உங்கள் ஊகம்: தேர்ந்தெடுத்த தனிமங்களின் கோடுகள்')} />
                 </g>
               </>
             )}
@@ -98,7 +102,7 @@ export function SpectralLinesSlide() {
       panel={
         <>
           <Panel className="space-y-3">
-            <Segmented label="Mode" value={mode} onChange={setMode} options={[{ value: 'explore', label: 'Explore elements' }, { value: 'mystery', label: 'Mystery star game' }]} />
+            <Segmented label={t('Mode', 'முறை')} value={mode} onChange={setMode} options={[{ value: 'explore', label: t('Explore elements', 'தனிமங்கள்') }, { value: 'mystery', label: t('Mystery star game', 'மர்ம விண்மீன்') }]} />
             <div className="grid grid-cols-4 gap-1.5">
               {(Object.keys(ELEMENTS) as El[]).map((e) => {
                 const active = mode === 'explore' ? e === element : guess.includes(e)
@@ -111,14 +115,14 @@ export function SpectralLinesSlide() {
                     className={`rounded-lg border py-1.5 text-center ${active ? 'border-star bg-space-700 text-star' : 'border-space-700 text-dim hover:text-star'}`}
                   >
                     <div className="text-lg font-bold">{e}</div>
-                    <div className="text-[0.65rem] leading-tight">{ELEMENTS[e].name}</div>
+                    <div className="text-[0.65rem] leading-tight">{t(...ELEMENTS[e].name)}</div>
                   </button>
                 )
               })}
             </div>
             {mode === 'mystery' && (
               <div className="flex gap-2">
-                <button type="button" onClick={() => setChecked(true)} className="flex-1 rounded-full bg-sun py-1.5 font-semibold text-space-950 hover:brightness-110">Check</button>
+                <button type="button" onClick={() => setChecked(true)} className="flex-1 rounded-full bg-sun py-1.5 font-semibold text-space-950 hover:brightness-110">{t('Check', 'சரிபார்')}</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -128,24 +132,24 @@ export function SpectralLinesSlide() {
                   }}
                   className="rounded-full border border-space-600 px-3 text-sm text-dim hover:text-star"
                 >
-                  Next star
+                  {t('Next star', 'அடுத்த விண்மீன்')}
                 </button>
               </div>
             )}
           </Panel>
           {mode === 'mystery' && checked && (
             <Callout color={correct ? 'var(--color-aurora)' : '#fb923c'}>
-              {correct ? `Correct! ${target.reveal}` : 'Not quite: line up every dark line with one of yours, with no extras.'}
+              {correct ? t(`Correct! ${target.reveal[0]}`, `சரி! ${target.reveal[1]}`) : t('Not quite: line up every dark line with one of yours, with no extras.', 'இன்னும் இல்லை: ஒவ்வோர் இருண்ட கோடும் உங்கள் கோட்டுடன் பொருந்த வேண்டும்; கூடுதல் கோடுகள் இருக்கக் கூடாது.')}
             </Callout>
           )}
           {mode === 'explore' && (
             <BasicOnly>
-              <p className="text-dim">Hot glowing gas gives bright lines. Cooler gas in front of a star absorbs the very same colours, leaving dark gaps. Helium was discovered in the Sun's spectrum in 1868, before it was found on Earth!</p>
+              <p className="text-dim">{t("Hot glowing gas gives bright lines. Cooler gas in front of a star absorbs the very same colours, leaving dark gaps. Helium was discovered in the Sun's spectrum in 1868, before it was found on Earth!", 'வெப்பமான வாயு ஒளிர்ந்த கோடுகளைத் தரும். விண்மீன் முன் உள்ள குளிர்ந்த வாயு அதே நிறங்களை உறிஞ்சி, இருண்ட இடைவெளிகளை விடும். ஹீலியம் பூமியில் கண்டறியப்படும் முன்பே, 1868-இல் சூரியனின் நிறமாலையில் கண்டறியப்பட்டது!')}</p>
             </BasicOnly>
           )}
-          <Advanced title="Why lines?">
-            <p>Electrons in atoms can only have certain energy levels. Jumping between levels emits or absorbs a photon of exactly ΔE = hc/λ.</p>
-            <p className="mt-2">Hydrogen's visible lines (the Balmer series) come from jumps down to level 2: 1/λ = R(1/2² − 1/n²), with R = 1.097 × 10⁷ m⁻¹. n = 3 gives the red 656 nm line.</p>
+          <Advanced title={t('Why lines?', 'ஏன் கோடுகள்?')}>
+            <p>{t('Electrons in atoms can only have certain energy levels. Jumping between levels emits or absorbs a photon of exactly ΔE = hc/λ.', 'அணுவில் எலக்ட்ரான்களுக்குக் குறிப்பிட்ட ஆற்றல் மட்டங்கள் மட்டுமே உண்டு. மட்டம் மாறும்போது சரியாக ΔE = hc/λ ஆற்றலுள்ள ஒளியன் உமிழப்படும் அல்லது உறிஞ்சப்படும்.')}</p>
+            <p className="mt-2">{t("Hydrogen's visible lines (the Balmer series) come from jumps down to level 2: 1/λ = R(1/2² − 1/n²), with R = 1.097 × 10⁷ m⁻¹. n = 3 gives the red 656 nm line.", 'ஹைட்ரஜனின் காணும் கோடுகள் (பால்மர் வரிசை) 2-ஆம் மட்டத்துக்கு இறங்குவதால் வருகின்றன: 1/λ = R(1/2² − 1/n²), R = 1.097 × 10⁷ m⁻¹. n = 3 எனில் சிவப்பு 656 nm கோடு.')}</p>
           </Advanced>
         </>
       }

@@ -1,3 +1,5 @@
+import { bi } from '../../lib/bi'
+import { useLang } from '../../hooks/useLang'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
 import { Segmented, Slider } from '../../components/Controls'
@@ -7,18 +9,18 @@ import { Advanced, BasicOnly } from '../../components/LevelContent'
 type Kind = 'refractor' | 'reflector'
 
 const PRESETS = [
-  { name: 'Your eye', d: 0.007 },
-  { name: 'Binoculars', d: 0.05 },
-  { name: 'School telescope', d: 0.114 },
-  { name: 'Hubble', d: 2.4 },
-  { name: 'James Webb', d: 6.5 },
-  { name: 'Keck', d: 10 },
-  { name: 'Extremely Large Telescope', d: 39 },
+  { name: bi('Your eye', 'உங்கள் கண்'), d: 0.007 },
+  { name: bi('Binoculars', 'இருகண்ணோக்கி'), d: 0.05 },
+  { name: bi('School telescope', 'பள்ளித் தொலைநோக்கி'), d: 0.114 },
+  { name: bi('Hubble', 'ஹபிள்'), d: 2.4 },
+  { name: bi('James Webb', 'ஜேம்ஸ் வெப்'), d: 6.5 },
+  { name: bi('Keck', 'கெக்'), d: 10 },
+  { name: bi('Extremely Large Telescope', 'மிகப் பெரும் தொலைநோக்கி (ELT)'), d: 39 },
 ]
 
 const toSlider = (d: number) => (Math.log(d / 0.007) / Math.log(40 / 0.007)) * 1000
 const fromSlider = (v: number) => 0.007 * Math.pow(40 / 0.007, v / 1000)
-const fmtD = (d: number) => (d < 1 ? `${(d * 100).toFixed(d < 0.1 ? 1 : 0)} cm` : `${d.toFixed(1)} m`)
+const fmtD = (d: number) => (d < 1 ? bi(`${(d * 100).toFixed(d < 0.1 ? 1 : 0)} cm`, `${(d * 100).toFixed(d < 0.1 ? 1 : 0)} செ.மீ`) : bi(`${d.toFixed(1)} m`, `${d.toFixed(1)} மீ`))
 
 function Ray({ d, delay }: { d: string; delay: number }) {
   const reduce = useReducedMotion()
@@ -36,6 +38,7 @@ function Ray({ d, delay }: { d: string; delay: number }) {
 }
 
 function Refractor() {
+  const { t } = useLang()
   const ys = [90, 120, 150, 180, 210]
   const fx = 470
   return (
@@ -47,14 +50,15 @@ function Refractor() {
         <Ray key={y} d={`M 0 ${y} L 120 ${y} L ${fx} 150 L 560 ${150 + (150 - y) * 0.25}`} delay={i * 0.08} />
       ))}
       <circle cx={fx} cy={150} r={4} fill="#fff" />
-      <text x={120} y={258} fill="#8cc8ff" fontSize={17} textAnchor="middle">Objective lens</text>
-      <text x={fx} y={60} fill="var(--color-dim)" fontSize={17} textAnchor="middle">focus</text>
-      <text x={555} y={190} fill="#8cc8ff" fontSize={17} textAnchor="middle">Eyepiece</text>
+      <text x={120} y={258} fill="#8cc8ff" fontSize={17} textAnchor="middle">{t('Objective lens', 'முதன்மை வில்லை')}</text>
+      <text x={fx} y={60} fill="var(--color-dim)" fontSize={17} textAnchor="middle">{t('focus', 'குவியம்')}</text>
+      <text x={592} y={190} fill="#8cc8ff" fontSize={17} textAnchor="end">{t('Eyepiece', 'கண்ணருகு வில்லை')}</text>
     </g>
   )
 }
 
 function Reflector() {
+  const { t } = useLang()
   const ys = [95, 120, 145, 170, 195]
   return (
     <g>
@@ -65,14 +69,15 @@ function Reflector() {
       {ys.map((y, i) => (
         <Ray key={y} d={`M 0 ${y} L ${510 + Math.abs(y - 145) * 0.12} ${y} L 160 145 L 160 40`} delay={i * 0.08} />
       ))}
-      <text x={520} y={258} fill="#c4b5fd" fontSize={17} textAnchor="middle">Curved main mirror</text>
-      <text x={160} y={185} fill="#c4b5fd" fontSize={17} textAnchor="middle">Small flat mirror</text>
-      <text x={210} y={50} fill="#c4b5fd" fontSize={17}>Eyepiece</text>
+      <text x={520} y={258} fill="#c4b5fd" fontSize={17} textAnchor="middle">{t('Curved main mirror', 'முதன்மை ஆடி')}</text>
+      <text x={160} y={185} fill="#c4b5fd" fontSize={17} textAnchor="middle">{t('Small flat mirror', 'சிறு சமதள ஆடி')}</text>
+      <text x={210} y={50} fill="#c4b5fd" fontSize={17}>{t('Eyepiece', 'கண்ணருகு வில்லை')}</text>
     </g>
   )
 }
 
 export function TelescopesSlide() {
+  const { lang, t } = useLang()
   const [kind, setKind] = useState<Kind>('reflector')
   const [d, setD] = useState(2.4)
   const gather = (d / 0.007) ** 2
@@ -82,25 +87,25 @@ export function TelescopesSlide() {
     <DemoSlide
       notesBeside
       kicker="Light & Telescopes · 4"
-      title="Telescopes: giant light buckets"
-      lead="A telescope's main job isn't to magnify: it's to collect light. The wider its lens or mirror, the fainter the things it can see and the sharper the detail."
+      title={t('Telescopes: giant light buckets', 'தொலைநோக்கி: ஒளி சேகரிக்கும் வாளி')}
+      lead={t("A telescope's main job isn't to magnify: it's to collect light. The wider its lens or mirror, the fainter the things it can see and the sharper the detail.", 'தொலைநோக்கியின் முதன்மை வேலை பெரிதாக்குவது அல்ல; ஒளியைச் சேகரிப்பது. வில்லையோ ஆடியோ அகலமானால், இன்னும் மங்கலான பொருட்களையும் இன்னும் நுண்ணிய விவரங்களையும் காணலாம்.')}
       visual={
         <div className="rounded-2xl border border-space-700 bg-space-950/60 p-4">
-          <svg viewBox="0 0 600 280" className="w-full" role="img" aria-label={kind === 'refractor' ? 'A refracting telescope bends light with a lens to a focus' : 'A reflecting telescope bounces light off a curved mirror to a focus'}>
-            <text x={8} y={22} fill="var(--color-dim)" fontSize={17}>Light from a distant star →</text>
+          <svg viewBox="0 0 600 280" className="w-full" role="img" aria-label={kind === 'refractor' ? t('A refracting telescope bends light with a lens to a focus', 'ஒளிவிலகல் தொலைநோக்கி வில்லையால் ஒளியைக் குவிக்கிறது') : t('A reflecting telescope bounces light off a curved mirror to a focus', 'எதிரொளிப்புத் தொலைநோக்கி வளைந்த ஆடியால் ஒளியைக் குவிக்கிறது')}>
+            <text x={8} y={22} fill="var(--color-dim)" fontSize={17}>{t('Light from a distant star →', 'தொலைதூர விண்மீனின் ஒளி →')}</text>
             {kind === 'refractor' ? <Refractor key="r" /> : <Reflector key="m" />}
           </svg>
           <div className="mt-4 flex items-end gap-6 overflow-hidden">
             <div className="text-center">
               <div className="mx-auto rounded-full bg-earth" style={{ width: 8, height: 8 }} />
-              <div className="mt-1 text-xs text-dim">Eye</div>
+              <div className="mt-1 text-xs text-dim">{t('Eye', 'கண்')}</div>
             </div>
             <div className="text-center">
               <div className="mx-auto rounded-full border-2 border-sun bg-sun/20" style={{ width: Math.min(160, 8 * Math.sqrt(Math.sqrt(gather))), height: Math.min(160, 8 * Math.sqrt(Math.sqrt(gather))) }} />
-              <div className="mt-1 text-xs text-dim">This telescope (not to scale)</div>
+              <div className="mt-1 text-xs text-dim">{t('This telescope (not to scale)', 'இந்தத் தொலைநோக்கி (உண்மை அளவல்ல)')}</div>
             </div>
             <p className="flex-1 text-lg">
-              Collects <strong className="text-sun">{Math.round(gather).toLocaleString()}×</strong> more light than your eye.
+              {lang === 'ta' ? <>உங்கள் கண்ணை விட <strong className="text-sun">{Math.round(gather).toLocaleString()}</strong> மடங்கு ஒளியைச் சேகரிக்கும்.</> : <>Collects <strong className="text-sun">{Math.round(gather).toLocaleString()}×</strong> more light than your eye.</>}
             </p>
           </div>
         </div>
@@ -108,27 +113,27 @@ export function TelescopesSlide() {
       panel={
         <>
           <Panel className="space-y-4">
-            <Segmented label="Type" value={kind} onChange={setKind} options={[{ value: 'refractor', label: 'Refractor (lens)' }, { value: 'reflector', label: 'Reflector (mirror)' }]} />
-            <Slider label="Diameter of lens or mirror" value={toSlider(d)} min={0} max={1000} onChange={(v) => setD(fromSlider(v))} display={fmtD(d)} accent="var(--color-sun)" />
+            <Segmented label={t('Type', 'வகை')} value={kind} onChange={setKind} options={[{ value: 'refractor', label: t('Refractor (lens)', 'வில்லை வகை') }, { value: 'reflector', label: t('Reflector (mirror)', 'ஆடி வகை') }]} />
+            <Slider label={t('Diameter of lens or mirror', 'வில்லை அல்லது ஆடியின் விட்டம்')} value={toSlider(d)} min={0} max={1000} onChange={(v) => setD(fromSlider(v))} display={t(...fmtD(d))} accent="var(--color-sun)" />
             <div className="flex flex-wrap gap-1.5">
               {PRESETS.map((p) => (
-                <button key={p.name} type="button" onClick={() => setD(p.d)} className="rounded-full border border-space-600 px-2.5 py-1 text-xs text-dim hover:text-star">{p.name}</button>
+                <button key={p.name[0]} type="button" onClick={() => setD(p.d)} className="rounded-full border border-space-600 px-2.5 py-1 text-xs text-dim hover:text-star">{t(...p.name)}</button>
               ))}
             </div>
           </Panel>
           <Panel className="grid grid-cols-2 gap-4">
-            <Stat label="Light collected" value={`${Math.round(gather).toLocaleString()}×`} hint="your eye" />
-            <Stat label="Sharpest detail" value={resolution >= 1 ? `${resolution.toFixed(1)}″` : `${(resolution * 1000).toFixed(0)} milli-″`} hint="arcseconds (smaller = sharper)" />
+            <Stat label={t('Light collected', 'சேகரிக்கும் ஒளி')} value={`${Math.round(gather).toLocaleString()}×`} hint={t('your eye', 'கண்ணுடன் ஒப்பிட்டால்')} />
+            <Stat label={t('Sharpest detail', 'காணும் நுண்மை')} value={resolution >= 1 ? `${resolution.toFixed(1)}″` : t(`${(resolution * 1000).toFixed(0)} milli-″`, `${(resolution * 1000).toFixed(0)} மில்லி-″`)} hint={t('arcseconds (smaller = sharper)', 'வில்நொடி (குறைவு = கூர்மை)')} />
           </Panel>
           <BasicOnly>
             <p className="text-dim">
-              Galileo used a small lens telescope in 1609. Newton invented the mirror telescope in 1668. Today all the biggest telescopes use mirrors: big lenses sag and blur.
+              {t('Galileo used a small lens telescope in 1609. Newton invented the mirror telescope in 1668. Today all the biggest telescopes use mirrors: big lenses sag and blur.', '1609-இல் கலிலியோ சிறிய வில்லைத் தொலைநோக்கியைப் பயன்படுத்தினார். 1668-இல் நியூட்டன் ஆடித் தொலைநோக்கியை உருவாக்கினார். இன்று மிகப்பெரியவை எல்லாம் ஆடி வகையே: பெரிய வில்லைகள் எடையால் வளைந்து படம் மங்கும்.')}
             </p>
           </BasicOnly>
-          <Advanced title="The numbers">
-            <p>Light-gathering power ∝ area ∝ D², so ratio = (D / 7 mm)².</p>
-            <p className="mt-2">Diffraction limit θ ≈ 1.22 λ / D (radians). At λ = 550 nm: θ ≈ 0.138″ / D (D in m).</p>
-            <p className="mt-2">On the ground, air turbulence blurs images to about 0.5–1″ unless adaptive optics correct it: another reason for space telescopes.</p>
+          <Advanced title={t('The numbers', 'கணக்கு')}>
+            <p>{t('Light-gathering power ∝ area ∝ D², so ratio = (D / 7 mm)².', 'ஒளி சேகரிப்பு ∝ பரப்பு ∝ D²; எனவே விகிதம் = (D / 7 மி.மீ)².')}</p>
+            <p className="mt-2">{t('Diffraction limit θ ≈ 1.22 λ / D (radians). At λ = 550 nm: θ ≈ 0.138″ / D (D in m).', 'விளிம்பு விளைவு எல்லை θ ≈ 1.22 λ / D (ரேடியன்). λ = 550 nm எனில்: θ ≈ 0.138″ / D (D மீட்டரில்).')}</p>
+            <p className="mt-2">{t('On the ground, air turbulence blurs images to about 0.5–1″ unless adaptive optics correct it: another reason for space telescopes.', 'தரையில் காற்றின் அசைவால் படம் சுமார் 0.5–1″ அளவுக்கு மங்கும்; தகவமை ஒளியியல் அதைச் சரிசெய்யலாம். விண்வெளித் தொலைநோக்கிகளுக்கு இதுவும் ஒரு காரணம்.')}</p>
           </Advanced>
         </>
       }

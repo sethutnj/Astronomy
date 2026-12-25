@@ -1,3 +1,4 @@
+import { useLang } from '../../hooks/useLang'
 import { useEffect, useRef, useState } from 'react'
 import { Slider } from '../../components/Controls'
 import { Callout, DemoSlide, Panel, Stat } from '../../components/DemoSlide'
@@ -16,12 +17,17 @@ const C_KMS = 299_792
 const factor = (beta: number) => Math.sqrt((1 + beta) / (1 - beta))
 
 export function DopplerSlide() {
+  const { lang, t } = useLang()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [beta, setBeta] = useState(0.3)
   const betaRef = useRef(beta)
   useEffect(() => {
     betaRef.current = beta
   }, [beta])
+  const langRef = useRef(lang)
+  useEffect(() => {
+    langRef.current = lang
+  }, [lang])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -78,12 +84,12 @@ export function DopplerSlide() {
       ctx.beginPath()
       ctx.arc(30, H / 2, 12, 0, Math.PI * 2)
       ctx.fill()
-      ctx.fillText('You', 30, H / 2 + 34)
+      ctx.fillText(langRef.current === 'ta' ? 'நீங்கள்' : 'You', 30, H / 2 + 34)
       ctx.fillStyle = '#9aa3c7'
       ctx.beginPath()
       ctx.arc(W - 30, H / 2, 12, 0, Math.PI * 2)
       ctx.fill()
-      ctx.fillText('Friend', W - 30, H / 2 + 34)
+      ctx.fillText(langRef.current === 'ta' ? 'நண்பர்' : 'Friend', W - 30, H / 2 + 34)
       frame = requestAnimationFrame(loop)
     }
     frame = requestAnimationFrame(loop)
@@ -94,22 +100,22 @@ export function DopplerSlide() {
   const z = f - 1
   const away = beta > 0.005
   const toward = beta < -0.005
-  const result = away ? 'Moving away from you: light stretched → redshift' : toward ? 'Moving toward you: light squashed → blueshift' : 'Not moving: no shift'
+  const result = away ? t('Moving away from you: light stretched → redshift', 'உங்களை விட்டு விலகுகிறது: ஒளி நீள்கிறது → செம்பெயர்ச்சி') : toward ? t('Moving toward you: light squashed → blueshift', 'உங்களை நோக்கி வருகிறது: ஒளி சுருங்குகிறது → நீலப்பெயர்ச்சி') : t('Not moving: no shift', 'நகரவில்லை: பெயர்ச்சி இல்லை')
 
   return (
     <DemoSlide
       notesBeside
       kicker="Light & Telescopes · 3"
-      title="Doppler shift: hearing and seeing motion"
-      lead={<>A siren sounds lower as it drives away. Light does the same: a star moving away has its waves stretched to redder colours (a <Term id="redshift">redshift</Term>); one moving toward us is shifted bluer.</>}
+      title={t('Doppler shift: hearing and seeing motion', 'டாப்ளர் விளைவு: நகர்வைக் காண்பது')}
+      lead={<>{lang === 'ta' ? <>விலகிச் செல்லும் சைரனின் ஒலி தாழ்கிறது. ஒளியும் அப்படியே: விலகும் விண்மீனின் அலைகள் நீண்டு சிவப்பை நோக்கி நகர்கின்றன (<Term id="redshift">செம்பெயர்ச்சி</Term>); நெருங்கும் விண்மீனின் ஒளி நீலத்தை நோக்கி நகர்கிறது.</> : <>A siren sounds lower as it drives away. Light does the same: a star moving away has its waves stretched to redder colours (a <Term id="redshift">redshift</Term>); one moving toward us is shifted bluer.</>}</>}
       visual={
         <div className="space-y-3">
-          <canvas ref={canvasRef} className="aspect-[76/30] w-full rounded-2xl border border-space-700 bg-space-950/70" role="img" aria-label={`A star emitting waves while ${result.toLowerCase()}`} />
+          <canvas ref={canvasRef} className="aspect-[76/30] w-full rounded-2xl border border-space-700 bg-space-950/70" role="img" aria-label={t(`A star emitting waves while ${result.toLowerCase()}`, `அலைகளை வெளியிடும் விண்மீன். ${result}`)} />
           <div className="rounded-2xl border border-space-700 bg-space-950/60 p-3">
-            <svg viewBox="-10 -26 660 158" className="w-full" role="img" aria-label="Hydrogen lines in the lab compared with the shifted lines you observe">
+            <svg viewBox="-10 -26 660 158" className="w-full" role="img" aria-label={t('Hydrogen lines in the lab compared with the shifted lines you observe', 'ஆய்வகத்தில் ஹைட்ரஜன் கோடுகளும், நீங்கள் காணும் நகர்ந்த கோடுகளும்')}>
               {[
-                { label: 'Hydrogen in the lab (not moving)', lines: H_LINES, y: 0 },
-                { label: `What you see (×${f.toFixed(2)})`, lines: H_LINES.map((l) => l * f), y: 70 },
+                { label: t('Hydrogen in the lab (not moving)', 'ஆய்வகத்தில் ஹைட்ரஜன் (நகரவில்லை)'), lines: H_LINES, y: 0 },
+                { label: t(`What you see (×${f.toFixed(2)})`, `நீங்கள் காண்பது (×${f.toFixed(2)})`), lines: H_LINES.map((l) => l * f), y: 70 },
               ].map((row) => (
                 <g key={row.label} transform={`translate(0 ${row.y})`}>
                   <text x={0} y={-6} fill="var(--color-dim)" fontSize={18}>{row.label}</text>
@@ -131,21 +137,21 @@ export function DopplerSlide() {
       panel={
         <>
           <Panel className="space-y-3">
-            <Slider label="Star's speed (+ away from you, − toward you)" value={beta} min={-0.5} max={0.5} step={0.01} onChange={setBeta} display={`${beta > 0 ? '+' : ''}${(beta * 100).toFixed(0)}% of light speed`} accent={away ? '#f87171' : toward ? '#60a5fa' : 'var(--color-dim)'} />
-            <button type="button" onClick={() => setBeta(0)} className="w-full rounded-lg border border-space-600 py-1.5 text-sm text-dim hover:text-star">Stop the star</button>
+            <Slider label={t("Star's speed (+ away from you, − toward you)", 'விண்மீனின் வேகம் (+ விலகல், − நெருங்கல்)')} value={beta} min={-0.5} max={0.5} step={0.01} onChange={setBeta} display={`${beta > 0 ? '+' : ''}${(beta * 100).toFixed(0)}% ${t('of light speed', 'ஒளி வேகம்')}`} accent={away ? '#f87171' : toward ? '#60a5fa' : 'var(--color-dim)'} />
+            <button type="button" onClick={() => setBeta(0)} className="w-full rounded-lg border border-space-600 py-1.5 text-sm text-dim hover:text-star">{t('Stop the star', 'விண்மீனை நிறுத்து')}</button>
           </Panel>
           <Callout color={away ? '#f87171' : toward ? '#60a5fa' : 'var(--color-dim)'}>{result}</Callout>
           <Panel className="grid grid-cols-2 gap-4">
-            <Stat label="Speed" value={`${Math.round(Math.abs(beta) * C_KMS).toLocaleString()} km/s`} />
-            <Stat label="Red Hα line seen at" value={`${(656.3 * f).toFixed(0)} nm`} hint="lab: 656 nm" />
+            <Stat label={t('Speed', 'வேகம்')} value={t(`${Math.round(Math.abs(beta) * C_KMS).toLocaleString()} km/s`, `${Math.round(Math.abs(beta) * C_KMS).toLocaleString()} கி.மீ/வி`)} />
+            <Stat label={t('Red Hα line seen at', 'சிவப்பு Hα கோடு தெரிவது')} value={`${(656.3 * f).toFixed(0)} nm`} hint={t('lab: 656 nm', 'ஆய்வகத்தில்: 656 nm')} />
           </Panel>
           <BasicOnly>
-            <p className="text-dim">Real stars move far slower than this, so their shifts are tiny, but very precise instruments can measure them. Almost every distant galaxy is redshifted: the Universe is expanding.</p>
+            <p className="text-dim">{t('Real stars move far slower than this, so their shifts are tiny, but very precise instruments can measure them. Almost every distant galaxy is redshifted: the Universe is expanding.', 'உண்மை விண்மீன்கள் இதை விட மிக மெதுவாக நகர்வதால் பெயர்ச்சி மிகச் சிறியது; ஆனால் நுண்கருவிகளால் அளக்க முடியும். தொலைதூரத் திரள்கள் ஏறக்குறைய அனைத்தும் செம்பெயர்ச்சி காட்டுகின்றன: பிரபஞ்சம் விரிவடைகிறது.')}</p>
           </BasicOnly>
-          <Advanced title="Measuring speed">
-            <p>Redshift z = Δλ / λ. For small speeds v ≈ c·z. Exactly: 1 + z = √((1 + β)/(1 − β)).</p>
+          <Advanced title={t('Measuring speed', 'வேகத்தை அளத்தல்')}>
+            <p>{t('Redshift z = Δλ / λ. For small speeds v ≈ c·z. Exactly: 1 + z = √((1 + β)/(1 − β)).', 'செம்பெயர்ச்சி z = Δλ / λ. குறைந்த வேகங்களில் v ≈ c·z. துல்லியமாக: 1 + z = √((1 + β)/(1 − β)).')}</p>
             <p className="mt-2 font-mono text-star">z = {z.toFixed(3)}</p>
-            <p className="mt-2">Tiny periodic Doppler wobbles of stars revealed the first planet around a Sun-like star (51 Pegasi b, 1995).</p>
+            <p className="mt-2">{t('Tiny periodic Doppler wobbles of stars revealed the first planet around a Sun-like star (51 Pegasi b, 1995).', 'விண்மீனின் சிறு டாப்ளர் அசைவுகளே, சூரியன் போன்ற விண்மீனைச் சுற்றும் முதல் கோளைக் காட்டிக்கொடுத்தன (51 பெகாசி b, 1995).')}</p>
           </Advanced>
         </>
       }
